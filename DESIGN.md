@@ -1,0 +1,118 @@
+# DESIGN.md - Ticket Platform
+
+Fonte única do design. Referência: sites editoriais de festival (cartaz, tipografia enorme, blocos de cor chapada). Em caso de dúvida, este arquivo vence qualquer outro.
+
+## 1. Ideia central
+
+A interface é um cartaz, não um painel. A foto e o nome do evento fazem o trabalho; o resto sai do caminho.
+
+- Uma ideia por seção, com muito respiro.
+- Cor chapada em blocos grandes, nunca espalhada em detalhes.
+- Tipografia pesada em caixa alta para nomes; texto comum para informação.
+- Falamos com quem compra ingresso. Nada de HMAC, ACID, WebRTC ou códigos decorativos na tela.
+
+## 2. Cores
+
+| Token | Valor | Uso |
+| :--- | :--- | :--- |
+| `ink` | `#151515` | Fundo escuro, texto principal |
+| `ink-raised` | `#242424` | Bloco sobre `ink` |
+| `paper` | `#FFFFFF` | Fundo claro, texto sobre `ink` |
+| `paper-dim` | `#F3F2F0` | Campo de formulário, bloco neutro |
+| `lilac` | `#CB87FF` | Bloco de destaque, formas gráficas, título grande sobre `ink` |
+| `lime` | `#D6FB83` | Somente a ação principal |
+| `cobalt` | `#4B61F6` | Formas gráficas, foco, assento selecionado |
+| `smoke` | `#444444` | Forma gráfica discreta sobre `ink` |
+| `muted` | `#5C5C5C` | Texto secundário sobre claro |
+| `muted-ink` | `#B5B5B5` | Texto secundário sobre `ink` |
+| `line` | `#D9D7D3` | Divisória sobre claro |
+| `success` | `#0B7A4B` | Válido, aprovado |
+| `warning` | `#FFB020` | Já utilizado, atenção (texto `ink`) |
+| `danger` | `#C8102E` | Inválido, erro, ação destrutiva |
+
+Regras:
+- `lime` aparece uma vez por contexto, sempre com texto `ink`. Não é cor de texto, borda nem fundo de seção.
+- `lilac` sobre branco tem contraste 2,5: proibido para texto informativo. Sobre `ink` (7,3) pode.
+- Texto sobre `lilac` é sempre `ink`.
+- Status nunca depende só da cor: há sempre texto ou ícone.
+- Sem gradientes, exceto o escurecimento necessário para ler texto sobre foto, a base da foto do carrossel da home, que se dissolve até ficar transparente sobre `ink`, e a borda do destaque da marca d'água.
+
+## 3. Tipografia
+
+- **Display**: `Protest Strike` (peso único 400). Nomes de evento, títulos de página e de seção. Caixa alta, `line-height` entre 0.9 e 1, sem negrito sintético.
+- **Texto**: `Hanken Grotesk`. Corpo 400/500, rótulos e botões 700.
+- Rótulo de seção: 12-13px, 700, caixa alta, `letter-spacing: 0.1em`. Curto e informativo ("Programação"), nunca numerado.
+- Preço, data e contagem usam `tabular-nums`. Fonte monoespaçada só para o código do ingresso.
+
+| Papel | Tamanho |
+| :--- | :--- |
+| Hero | `clamp(3rem, 9vw, 8rem)` |
+| Título de página | `clamp(2.25rem, 5vw, 4rem)` |
+| Título de seção | `clamp(1.75rem, 3.5vw, 2.75rem)` |
+| Nome em lista | `clamp(1.5rem, 4vw, 3rem)` |
+| Corpo | 16px, linha 1.55, no máximo 65 caracteres |
+
+## 4. Forma e espaço
+
+- Raio: 12px em fotos e blocos; pílula em botões, filtros e selos; 8px em campos.
+- Sem sombra em blocos. A separação vem de cor e espaço. Exceção: camadas flutuantes (menu, toast, modal).
+- Largura máxima 1240px; margem lateral 16px no celular, 28px no tablet, 40px no desktop.
+- Seções: 64px no celular, 112px no desktop. Alternar `ink` e `paper`; um bloco `lilac` pode atravessar a fronteira entre as duas.
+- Listas usam linha divisória e tipografia. Card só quando o conteúdo é um objeto, como o ingresso.
+
+## 5. Formas gráficas
+
+Traços grossos e arredondados, derivados das letras da marca (arco, "U", "D", gancho), em `lilac`, `cobalt` ou `smoke`.
+
+- Sempre cortadas pela borda da página ou da foto; nunca inteiras e soltas.
+- No máximo três por tela, só em telas de vitrine e autenticação. Nunca sobre texto, preço ou formulário.
+- São decorativas: `aria-hidden` e sem eventos de ponteiro. Não podem gerar rolagem horizontal.
+
+**Marca d'água de fundo**: na home, no catálogo, no login e no cadastro, quatro ícones de traço (ingresso, microfone, claquete e máscaras de teatro) se repetem em fileiras alternadas atrás de todo o conteúdo, com 5% de opacidade: `paper` sobre `ink`, `ink` sobre `paper`. Os ícones não se movem; só se acendem perto do mouse (seção 8). Não conta no limite de três formas e não aparece dentro de blocos `lilac`, fotos, botões nem caixas de formulário.
+
+## 6. Componentes
+
+- **Botão**: pílula, 700, caixa alta, 13-14px, altura mínima 44px (48px na portaria e no checkout). `primary` = `lime`; `secondary` = `ink` (ou `paper` sobre `ink`); `outline` = contorno de 2px na cor do texto; `danger` = `danger`; `ghost` = só texto.
+- **Campo**: rótulo visível sempre associado, fundo `paper-dim`, borda de 2px que fica `ink` no foco; erro com texto abaixo, ligado por `aria-describedby`.
+- **Selo**: pílula pequena, fundo chapado.
+- **Modal**: no celular ocupa a tela a partir da base; no desktop, centralizado. Foco preso, `Esc` fecha e o foco volta à origem.
+- **Toast**: `ink` com texto `paper` e ícone na cor do status; não cobre a navegação.
+- **Foto**: enquadrada com raio 12px. Sem imagem, bloco `lilac` com o nome do evento em display.
+
+## 7. Telas
+
+- **Home**: carrossel de até 5 eventos em destaque, um por vez, com foto grande dentro da moldura `ink` e nome enorme; a base da foto se dissolve no fundo; as formas gráficas mudam de formato e cor a cada evento; controles centralizados na parte de baixo; o bloco `lilac` com setores e preços acompanha o evento visível; programação em lista tipográfica com data, nome, local e preço; busca e categorias logo acima da lista.
+- **Evento**: foto, nome, data e local. No celular, barra fixa com "a partir de" e botão de compra.
+- **Mapa de assentos**: tela cheia no celular, com rolagem até as pontas e resumo fixo na base. Assentos com ao menos 40px.
+- **Checkout**: uma coluna de decisão; total e tempo restante sempre visíveis.
+- **Ingresso**: QR grande sobre branco, nome em display, bloco `lilac`.
+- **Organizador**: sóbrio, `paper`, sem formas gráficas. Tabela vira lista no celular.
+- **Portaria**: `ink`, controles grandes; o resultado ocupa a tela inteira na cor do status, com a palavra em display.
+
+## 8. Movimento
+
+Curto e com função (150-250ms, `ease-out`) em controles e estados. Nas telas de vitrine (home e catálogo) há também quatro movimentos com mais presença:
+
+- **Inclinação 3D**: o card do catálogo e a foto ao lado da programação da home inclinam até 8° na direção do mouse. No card, foto, selos e nome ficam em profundidades diferentes. Na foto do carrossel da home, que é grande, a inclinação vai até 4° e reage ao mouse em toda a área `ink` do carrossel, inclusive margens e controles, e as formas e o nome se deslocam poucos pixels em sentidos diferentes, sem inclinar. Só com mouse; no toque tudo fica parado. Sem sombra: a profundidade vem da perspectiva.
+- **Entrada ao rolar**: cards, itens da programação e títulos de seção sobem até 32px e aparecem em 500ms, uma única vez, ao entrar na tela por baixo. O que já está visível no carregamento não anima, e o conteúdo nunca depende da animação para aparecer.
+- **Formas gráficas**: no fechamento da home, deslizam ligadas à rolagem. Onde o navegador não suporta, ficam paradas.
+- **Marca d'água** (também no login e no cadastro): os ícones a até 180px do mouse se destacam, com borda suave: ficam mais claros sobre `ink` e mais escuros sobre `paper`, sem tirar o contraste mínimo do texto. O destaque some em 200ms quando ele sai da página. Só com mouse; no toque a marca fica uniforme.
+
+Nada entra em cena sozinho repetidamente, exceto o carrossel da home, que avança a cada 5s, inclusive com o mouse em movimento sobre ele, espera quando a pessoa clica, arrasta ou usa o teclado e tem botão de pausar. Checkout, mapa de assentos, organizador e portaria ficam só com o movimento curto. `prefers-reduced-motion` desliga inclinação, entrada, deslizamento e o destaque da marca d'água.
+
+## 9. Texto da interface
+
+- Direto e em português: "Comprar ingresso", "Escolher lugar", "Ver ingresso".
+- O botão diz o que acontece. Erro diz o que houve e o próximo passo.
+- Moeda `R$ 80,00`; data `sáb, 26 dez · 19h30`, no horário de Brasília, com o ano (`sex, 01 jan 2027 · 18h`) só quando o evento não é do ano corrente.
+
+## 10. Acessibilidade
+
+- WCAG 2.1 AA: 4,5:1 em texto e 3:1 em texto grande e controles.
+- Foco visível: contorno de 3px `cobalt` com afastamento de 2px (`lime` sobre `ink`).
+- Tudo opera por teclado, inclusive o mapa. Alvo de toque mínimo de 44px (40px nos assentos).
+- Um `h1` por página e um único `main`.
+
+## 11. Não fazer
+
+Grade de pontos, `01 //`, selo técnico decorativo, efeito de digitação, picote falso em card comum, brilho neon, fundo com desfoque, ícone em círculo ao lado de cada informação, card dentro de card.
