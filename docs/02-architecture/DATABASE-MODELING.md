@@ -289,6 +289,15 @@ model TicketValidationLog {
 
   @@map("ticket_validation_logs")
 }
+
+/// Contador de requisições por ação e IP (UC31). A chave guarda um HMAC do IP.
+model RateLimit {
+  key       String   @id
+  count     Int
+  expiresAt DateTime
+
+  @@map("rate_limits")
+}
 ```
 
 ---

@@ -2,10 +2,12 @@ import { NextResponse } from "next/server";
 import { requireRole } from "@/lib/auth";
 import { validateTicketSchema } from "@/lib/validations/gate";
 import { validateGateTicket } from "@/services/gate.service";
+import { enforceRateLimit } from "@/lib/rate-limit";
 import { handleApiError } from "@/services/errors";
 
 export async function POST(req: Request) {
   try {
+    await enforceRateLimit(req, "gateValidation");
     const session = await requireRole("GATEKEEPER", "Apenas operadores de portaria podem validar ingressos.");
 
     const body = await req.json();

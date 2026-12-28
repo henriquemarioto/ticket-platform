@@ -1,6 +1,6 @@
 # Catálogo Completo de Casos de Uso por Módulo Funcional
 
-Este diretório centraliza a especificação formal e aprofundada de todos os **30 Casos de Uso (UC01 ao UC30)** da **Plataforma de Eventos e Ingressos**, organizados por **módulos e domínios de negócio orientados a DDD**.
+Este diretório centraliza a especificação formal e aprofundada de todos os **31 Casos de Uso (UC01 ao UC31)** da **Plataforma de Eventos e Ingressos**, organizados por **módulos e domínios de negócio orientados a DDD**.
 
 Cada caso de uso detalha uma funcionalidade atômica específica com **Diagrama de Sequência Mermaid**, **Regras de Negócio (RN)**, **Contratos de API JSON** e **Critérios de Aceite em BDD (Gherkin)**.
 
@@ -53,6 +53,7 @@ flowchart TD
         UC28["UC28: Sincronização em Tempo Real WebSockets"]
         UC29["UC29: Docker Compose & Orquestração"]
         UC30["UC30: Bateria de Testes Automatizados"]
+        UC31["UC31: Proteção do Ambiente Público"]
     end
 ```
 
@@ -114,7 +115,7 @@ _Consolida os casos de uso UC21 a UC24:_
 
 ### 📊 5. [Módulo de Analytics, Infraestrutura e Qualidade](./05-ANALYTICS-AND-ADVANCED.md) — 🟢 **OPCIONAL (Recurso Avançado)**
 
-_Consolida os casos de uso UC25 a UC30:_
+_Consolida os casos de uso UC25 a UC31:_
 
 - **UC25**: Busca e filtros multicritério avançados `[Opcional]`
 - **UC26**: Dashboard analítico do organizador com KPIs de faturamento e comparecimento `[Opcional]`
@@ -122,3 +123,4 @@ _Consolida os casos de uso UC25 a UC30:_
 - **UC28**: Atualização contínua do mapa de assentos (consulta periódica) `[Opcional]`
 - **UC29**: Containerização completa com Docker Compose `[Opcional]`
 - **UC30**: Execução da suíte de testes automatizados unitários e de concorrência `[Opcional]`
+- **UC31**: Limite de requisições, renovação diária dos dados e banco em uso `[Opcional]`

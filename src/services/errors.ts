@@ -21,6 +21,17 @@ function isInvalidTextError(error: unknown) {
   return error instanceof Prisma.PrismaClientUnknownRequestError && error.message.includes("22021");
 }
 
+/** A conta ou o evento da requisição foi apagado pela renovação da demonstração (UC31, RN11). */
+function isForeignKeyError(error: unknown) {
+  return error instanceof Prisma.PrismaClientKnownRequestError && error.code === "P2003";
+}
+
+function getRetryAfterHeader({ statusCode, details }: ServiceError): HeadersInit | undefined {
+  if (statusCode !== 429) return undefined;
+  const { retryAfterSeconds } = details as { retryAfterSeconds: number };
+  return { "Retry-After": String(retryAfterSeconds) };
+}
+
 export function handleApiError(
   error: unknown,
   context: string,
@@ -43,7 +54,7 @@ export function handleApiError(
         ...(error.code ? { code: error.code } : {}),
         ...extraFields,
       },
-      { status: error.statusCode }
+      { status: error.statusCode, headers: getRetryAfterHeader(error) }
     );
   }
 
@@ -53,6 +64,16 @@ export function handleApiError(
 
   if (isInvalidTextError(error)) {
     return NextResponse.json({ error: "Texto com caracteres inválidos." }, { status: 400 });
+  }
+
+  if (isForeignKeyError(error)) {
+    return NextResponse.json(
+      {
+        error: "Os dados da demonstração foram renovados. Entre de novo para continuar.",
+        code: "DEMO_DATA_RESET",
+      },
+      { status: 409 }
+    );
   }
 
   logger.error(`[${context}] Falha inesperada: ${fallbackMessage}`, error);

@@ -2,6 +2,7 @@ import { NextRequest, NextResponse } from "next/server";
 import { requireRole } from "@/lib/auth";
 import { createTemporaryGatekeeperSchema } from "@/lib/validations/gatekeeper-management";
 import { listEventGatekeepers, assignEventGatekeeper } from "@/services/event.service";
+import { enforceRateLimit } from "@/lib/rate-limit";
 import { handleApiError } from "@/services/errors";
 
 export async function GET(
@@ -28,6 +29,7 @@ export async function POST(
   { params }: { params: Promise<{ id: string }> }
 ) {
   try {
+    await enforceRateLimit(req, "createGatekeeper");
     const session = await requireRole("ORGANIZER", "Apenas organizadores podem criar contas de portaria.");
 
     const { id: eventId } = await params;

@@ -2,10 +2,12 @@ import { NextResponse } from "next/server";
 import { requireRole } from "@/lib/auth";
 import { checkoutSchema } from "@/lib/validations/checkout";
 import { processCheckout } from "@/services/checkout.service";
+import { enforceRateLimit } from "@/lib/rate-limit";
 import { handleApiError } from "@/services/errors";
 
 export async function POST(req: Request) {
   try {
+    await enforceRateLimit(req, "checkout");
     const session = await requireRole("CUSTOMER", "Apenas clientes podem concluir compras.");
 
     const body = await req.json();

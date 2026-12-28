@@ -1,6 +1,7 @@
 import { NextRequest, NextResponse } from "next/server";
 import { tmdbMocks } from "@/lib/external/catalog-mocks";
 import { requireRole } from "@/lib/auth";
+import { enforceRateLimit } from "@/lib/rate-limit";
 import { handleApiError } from "@/services/errors";
 import { logger } from "@/lib/logger";
 
@@ -16,6 +17,7 @@ interface TmdbMovie {
 
 export async function GET(req: NextRequest) {
   try {
+    await enforceRateLimit(req, "catalogSearch");
     await requireRole("ORGANIZER", "Apenas organizadores podem buscar no catálogo.");
   } catch (error) {
     return handleApiError(error, "ExternalCatalogRoute");

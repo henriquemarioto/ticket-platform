@@ -3,11 +3,13 @@ import { prisma } from "@/lib/prisma";
 import { verifyPassword, createSession } from "@/lib/auth";
 import { loginSchema } from "@/lib/validations/auth";
 import { getSafeReturnUrl } from "@/lib/utils/return-url";
+import { enforceRateLimit } from "@/lib/rate-limit";
 import { handleApiError } from "@/services/errors";
 import { z } from "zod";
 
 export async function POST(request: Request) {
   try {
+    await enforceRateLimit(request, "login");
     const body = await request.json();
     const data = loginSchema.parse(body);
 

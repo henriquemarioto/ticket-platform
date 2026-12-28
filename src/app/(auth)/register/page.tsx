@@ -121,6 +121,10 @@ export default function RegisterPage() {
         <Button type="submit" size="lg" className="w-full" loading={isLoading}>
           Criar conta
         </Button>
+        <p className="text-sm text-muted">
+          Este site é uma demonstração: as contas criadas aqui são apagadas todos os dias. Não use uma senha que você
+          já usa em outro lugar.
+        </p>
       </form>
 
       <p className="mt-6">

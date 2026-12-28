@@ -70,6 +70,7 @@ AUTH_SECRET="prod-ultra-secure-jwt-key-generated-with-openssl"
 QR_HMAC_SECRET="prod-ultra-secure-hmac-key-generated-with-openssl"
 TMDB_API_KEY="sua-chave-tmdb-de-producao"
 TICKETMASTER_API_KEY="sua-chave-ticketmaster-de-producao"
+CRON_SECRET="segredo-da-tarefa-diaria-gerado-com-openssl"
 NEXT_PUBLIC_APP_URL="https://seu-dominio.com"
 ```
 
@@ -270,6 +271,7 @@ sequenceDiagram
    - `QR_HMAC_SECRET`: Segredo HMAC anti-fraude.
    - `TMDB_API_KEY`: Chave de API do TMDb (opcional).
    - `TICKETMASTER_API_KEY`: Chave de API do Ticketmaster (opcional).
+   - `CRON_SECRET`: Segredo da renovação diária (`openssl rand -hex 32`). Sem ele a tarefa não roda. Uma mudança só vale após novo deploy.
    - `NEXT_PUBLIC_APP_URL`: URL do deploy de produção na Vercel.
 
 ### 2.2 Execução de Migrações em Produção
@@ -282,3 +284,9 @@ npm run db:migrate:deploy
 ```
 
 ---
+
+### 2.3 Proteção da Demonstração Pública (UC31)
+
+1. **Renovação diária**: o `vercel.json` agenda `GET /api/cron/reset-demo` para `0 7 * * *` (UTC). No plano Hobby, a execução ocorre em algum momento entre 4h e 5h de Brasília.
+2. **Primeira carga**: depois das migrações e do deploy, rode a tarefa em **Settings > Cron Jobs > Run**. Ela substitui o seed manual em produção. **Apaga tudo o que houver no banco.**
+3. **Firewall**: em **Firewall > Rules**, crie uma regra de Rate Limit para caminhos que começam com `/`, contando por IP, com 300 requisições por minuto e ação `429`. O plano Hobby inclui uma regra desse tipo.

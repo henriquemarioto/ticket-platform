@@ -2,10 +2,12 @@ import { NextRequest, NextResponse } from "next/server";
 import { getSession } from "@/lib/auth";
 import { reserveSeatsSchema } from "@/lib/validations/reservation";
 import { reserveNumberedSeats } from "@/services/reservation.service";
+import { enforceRateLimit } from "@/lib/rate-limit";
 import { handleApiError } from "@/services/errors";
 
 export async function POST(request: NextRequest) {
   try {
+    await enforceRateLimit(request, "reserve");
     const session = await getSession();
     if (!session || !session.id) {
       return NextResponse.json({ error: "Não autorizado" }, { status: 401 });

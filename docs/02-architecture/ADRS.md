@@ -347,3 +347,25 @@ Adotar o sistema descrito em [`DESIGN.md`](../../DESIGN.md), inspirado em sites 
 ## 3. Consequências
 - **Positiva**: fonte única de design, com regras de uso e contraste verificáveis.
 - **Negativa**: durante a migração, telas ainda não redesenhadas usam apelidos dos tokens antigos em `globals.css`, a serem removidos ao fim da Fase 5.
+
+---
+
+# ADR 0015: Proteção da Demonstração Pública com PostgreSQL e Vercel Cron
+
+- **Status**: Aceito
+- **Data**: 2026-12-28
+
+## 1. Contexto
+O projeto fica aberto em um portfólio, com contas de teste públicas e planos gratuitos. Isso expõe a abuso, acumula dados de visitantes, deixa os eventos de demonstração vencerem e pode levar à pausa do banco por falta de uso. Em ambiente serverless, um contador em memória não é compartilhado entre instâncias.
+
+## 2. Decisão
+- Contar requisições em uma tabela `rate_limits`, com `INSERT ... ON CONFLICT DO UPDATE` atômico, só nas ações que gravam, custam CPU ou usam cota externa.
+- Deixar o limite geral de tráfego, inclusive das leituras, para uma regra do Firewall da Vercel, que barra antes de a função rodar.
+- Renovar os dados com um Vercel Cron diário. O catálogo de demonstração fica em um módulo usado tanto pelo seed quanto pela tarefa.
+- Usar `TRUNCATE` na renovação, que devolve o espaço em disco na hora.
+
+Redis gerenciado (como Upstash) foi descartado por exigir mais um serviço e mais credenciais para um volume pequeno.
+
+## 3. Consequências
+- **Positivas**: nenhum serviço ou biblioteca nova; o limite vale entre instâncias; uma só tarefa limpa, renova as datas e mantém o banco em uso.
+- **Negativas**: cada ação limitada faz uma escrita a mais; a janela fixa admite até o dobro do limite na virada; quem usa muitos IPs só é contido pelo Firewall; o que visitantes criam dura no máximo um dia.

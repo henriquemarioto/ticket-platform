@@ -1,4 +1,4 @@
-# Módulo 5: Analytics, Cancelamento, Infraestrutura e Qualidade (UC25 a UC30)
+# Módulo 5: Analytics, Cancelamento, Infraestrutura e Qualidade (UC25 a UC31)
 
 Este documento consolida os casos de uso detalhados do módulo.
 
@@ -728,6 +728,80 @@ Funcionalidade: Bateria Completa de Testes Automatizados
     Quando eu executo o comando "npm test" no terminal
     Então todos os testes de criptografia HMAC, RBAC, anti-double booking e portaria devem passar com 100% de sucesso
     E o processo deve encerrar com exit code 0
+```
+
+---
+
+# Caso de Uso: UC31 - Proteção do Ambiente Público de Demonstração
+
+## Plataforma de Eventos e Ingressos (Fase 3 - Recursos Avançados)
+
+---
+
+## 1. Identificação e Descrição
+
+- **Identificador**: `UC31`
+- **Nome**: Proteção do Ambiente Público de Demonstração
+- **Classificação**: 🟢 OPCIONAL (Recurso Avançado)
+- **Objetivo**: Manter a demonstração aberta a qualquer visitante sem abuso, sem acúmulo de dados e sem que o banco gratuito seja pausado por falta de uso.
+- **Atores**: visitante anônimo ou autenticado; agendador da Vercel.
+- **Decisão técnica**: [ADR 0015](../02-architecture/ADRS.md).
+
+---
+
+## 2. Regras de Negócio (RN)
+
+- **RN01 - Limite de Requisições por IP**: As ações abaixo têm limite por endereço IP em janela fixa. Acima dele, a API responde `429` com o código `RATE_LIMITED`, o cabeçalho `Retry-After` em segundos e uma mensagem que diz em quanto tempo tentar de novo.
+
+  | Ação | Rotas | Limite |
+  | :--- | :--- | :--- |
+  | `login` | `POST /api/auth/login` | 20 a cada 10 min |
+  | `register` | `POST /api/auth/register` | 5 por hora |
+  | `createEvent` | `POST /api/events` | 10 por hora |
+  | `createGatekeeper` | `POST /api/events/[id]/gatekeepers` | 10 por hora |
+  | `reserve` | `POST /api/seats/reserve` e `POST /api/reservations/general-admission`, somadas | 20 a cada 10 min |
+  | `checkout` | `POST /api/checkout/process` | 20 a cada 10 min |
+  | `catalogSearch` | `GET /api/external-catalog/*`, somadas | 30 por minuto |
+  | `gateValidation` | `POST /api/gate/validate` | 120 por minuto |
+
+- **RN02 - Limite Antes do Trabalho Caro**: A verificação é a primeira etapa da rota, antes de comparar senha, chamar API externa ou abrir transação.
+- **RN03 - Privacidade do IP**: O banco guarda só um HMAC do IP, nunca o IP. Os contadores são apagados na limpeza diária.
+- **RN04 - Origem do IP**: Usa o primeiro valor de `x-forwarded-for`, que a Vercel sobrescreve e o cliente não consegue forjar. Sem esse cabeçalho não há limite, o que só ocorre fora de um servidor HTTP (testes).
+- **RN05 - Tamanho dos Dados**: Um evento tem no máximo 10 setores, título de até 120 caracteres e descrição de até 5.000.
+- **RN06 - Renovação Diária**: Todo dia, entre 4h e 5h de Brasília, uma tarefa apaga eventos, setores, assentos, reservas, pedidos, ingressos, registros da portaria, contadores e **todas as contas que não sejam as quatro de demonstração**. Em seguida recria os eventos de demonstração com datas novas e devolve nome, papel e senha originais às contas de demonstração.
+- **RN07 - Tudo ou Nada**: A renovação ocorre em uma única transação. Se falhar, os dados anteriores permanecem.
+- **RN08 - Endereços Estáveis**: Os eventos de demonstração mantêm o mesmo identificador em toda renovação, para que links compartilhados continuem abrindo.
+- **RN09 - Acesso à Tarefa**: `GET /api/cron/reset-demo` exige `Authorization: Bearer <CRON_SECRET>`. Sem a variável configurada ou com valor diferente, responde `401` e nada é alterado.
+- **RN10 - Aviso ao Visitante**: A tela de cadastro informa que o site é uma demonstração e que as contas são apagadas todos os dias.
+- **RN11 - Sessão de Conta Apagada**: Uma ação feita com dados que a renovação removeu recebe `409` com o código `DEMO_DATA_RESET` e a orientação de entrar de novo, em vez de `500`.
+- **RN12 - Banco em Uso**: A renovação diária grava no banco, o que conta como atividade no plano gratuito do Supabase. O Supabase não garante que isso evite a pausa.
+
+---
+
+## 3. Critérios de Aceite (BDD / Gherkin)
+
+```gherkin
+Funcionalidade: Proteção do ambiente público de demonstração
+
+  Cenário: Excesso de tentativas de login
+    Dado que um IP fez 20 tentativas de login nos últimos 10 minutos
+    Quando ele tenta mais uma vez
+    Então a API responde 429 com "RATE_LIMITED" e "Retry-After"
+    E outro IP continua conseguindo entrar
+
+  Cenário: Requisições simultâneas não furam o limite
+    Dado um limite de 20 requisições
+    Quando 30 requisições do mesmo IP chegam ao mesmo tempo
+    Então exatamente 20 são aceitas
+
+  Cenário: Renovação diária
+    Dado que visitantes criaram contas, eventos e pedidos
+    Quando a tarefa roda com o segredo correto
+    Então restam só as quatro contas e os eventos de demonstração, com datas futuras e estoque completo
+
+  Cenário: Chamada sem o segredo
+    Quando alguém chama "/api/cron/reset-demo" sem o segredo correto
+    Então a API responde 401 e nenhum dado muda
 ```
 
 ---

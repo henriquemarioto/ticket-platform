@@ -2,6 +2,7 @@ import { NextRequest, NextResponse } from "next/server";
 import { requireRole } from "@/lib/auth";
 import { createEventSchema, eventFiltersSchema } from "@/lib/validations/events";
 import { listPublicEvents, createEvent } from "@/services/event.service";
+import { enforceRateLimit } from "@/lib/rate-limit";
 import { handleApiError } from "@/services/errors";
 
 export async function GET(req: NextRequest) {
@@ -31,6 +32,7 @@ export async function GET(req: NextRequest) {
 
 export async function POST(req: NextRequest) {
   try {
+    await enforceRateLimit(req, "createEvent");
     const session = await requireRole("ORGANIZER", "Apenas organizadores podem criar eventos.");
 
     const body = await req.json();

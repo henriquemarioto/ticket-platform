@@ -18,6 +18,7 @@ export async function proxy(request: NextRequest) {
   const isPublicRoute = 
     publicRoutes.includes(pathname) || 
     pathname.startsWith("/api/auth/") || 
+    pathname.startsWith("/api/cron/") || 
     pathname.startsWith("/api/events/") || 
     pathname.startsWith("/events/") || 
     pathname.startsWith("/tickets/share/");

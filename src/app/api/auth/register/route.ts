@@ -2,12 +2,14 @@ import { NextRequest, NextResponse } from "next/server";
 import { prisma } from "@/lib/prisma";
 import { hashPassword, createSession } from "@/lib/auth";
 import { registerSchema } from "@/lib/validations/auth";
+import { enforceRateLimit } from "@/lib/rate-limit";
 import { handleApiError } from "@/services/errors";
 import { Prisma } from "@prisma/client";
 import { z } from "zod";
 
 export async function POST(req: NextRequest) {
   try {
+    await enforceRateLimit(req, "register");
     const body = await req.json();
     const data = registerSchema.parse(body);
 

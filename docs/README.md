@@ -23,7 +23,7 @@ docs/
 │   ├── 02-EVENTS-AND-CATALOG.md       # UC06 a UC10: TMDb, Ticketmaster, Pista, Assentos e Gestão
 │   ├── 03-SALES-AND-TICKETS.md        # UC11 a UC20: Vitrine, Reserva Lock, TTL, Checkout, QR HMAC e Link
 │   ├── 04-GATE-AND-CHECKIN.md         # UC21 a UC24: Dashboard Portaria, Scanner WebRTC e Validação 4 Estados
-│   └── 05-ANALYTICS-AND-ADVANCED.md   # UC25 a UC30: Filtros, Analytics, Cancelamento, Realtime e Testes
+│   └── 05-ANALYTICS-AND-ADVANCED.md   # UC25 a UC31: Filtros, Analytics, Cancelamento, Testes e Proteção
 │
 ├── 02-architecture/
 │   ├── ARCHITECTURE-OVERVIEW.md       # Visão C4 Model (Contexto e Contêineres) e Stack Tecnológica

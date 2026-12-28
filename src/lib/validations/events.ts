@@ -2,6 +2,9 @@ import { z } from "zod";
 import { ALLOWED_IMAGE_HOSTS, isAllowedImageUrl } from "@/lib/constants/image-hosts";
 
 export const MIN_DESCRIPTION_LENGTH = 300;
+const MAX_TITLE_LENGTH = 120;
+const MAX_DESCRIPTION_LENGTH = 5_000;
+const MAX_SECTORS = 10;
 const MAX_GENERAL_CAPACITY = 100_000;
 const MAX_ROWS = 50;
 const MAX_SEATS_PER_ROW = 50;
@@ -21,6 +24,19 @@ const newBannerUrlSchema = z
     const message = getBannerUrlError(value);
     if (message) ctx.addIssue({ code: "custom", message });
   });
+
+const titleSchema = z
+  .string()
+  .min(3, "Título do evento é obrigatório")
+  .max(MAX_TITLE_LENGTH, `O título deve ter no máximo ${MAX_TITLE_LENGTH} caracteres`);
+
+const descriptionSchema = z
+  .string()
+  .min(MIN_DESCRIPTION_LENGTH, "A descrição do evento deve conter no mínimo 300 caracteres")
+  .max(
+    MAX_DESCRIPTION_LENGTH,
+    `A descrição deve ter no máximo ${MAX_DESCRIPTION_LENGTH.toLocaleString("pt-BR")} caracteres`
+  );
 
 const externalIdSchema = z.string().trim().min(1).max(100).optional();
 
@@ -66,8 +82,8 @@ export const createSectorSchema = z.object({
 });
 
 export const createEventSchema = z.object({
-  title: z.string().min(3, "Título do evento é obrigatório"),
-  description: z.string().min(MIN_DESCRIPTION_LENGTH, "A descrição do evento deve conter no mínimo 300 caracteres"),
+  title: titleSchema,
+  description: descriptionSchema,
   category: categorySchema,
   bannerUrl: newBannerUrlSchema,
   externalId: externalIdSchema,
@@ -80,7 +96,10 @@ export const createEventSchema = z.object({
   endDate: z.string().datetime("Data e hora de término válidas").optional().nullable().or(z.literal("")),
   entryStartTime: z.string().datetime("Data e hora de abertura dos portões válidas são obrigatórias"),
   isAdult: z.boolean().optional().default(false),
-  sectors: z.array(createSectorSchema).min(1, "Adicione ao menos um setor"),
+  sectors: z
+    .array(createSectorSchema)
+    .min(1, "Adicione ao menos um setor")
+    .max(MAX_SECTORS, `Um evento tem no máximo ${MAX_SECTORS} setores`),
 }).refine((data) => {
   return new Date(data.eventDate).getTime() > Date.now();
 }, {
@@ -123,8 +142,8 @@ export const updateEventStatusSchema = z.object({
 export type UpdateEventStatusInput = z.infer<typeof updateEventStatusSchema>;
 
 export const updateEventSchema = z.object({
-  title: z.string().min(3, "Título do evento é obrigatório"),
-  description: z.string().min(MIN_DESCRIPTION_LENGTH, "A descrição do evento deve conter no mínimo 300 caracteres"),
+  title: titleSchema,
+  description: descriptionSchema,
   category: categorySchema,
   bannerUrl: z.string().trim(),
   externalId: externalIdSchema,

@@ -358,3 +358,11 @@ Este documento rastreia a execução sistemática das tarefas de engenharia da *
 
 ### Etapa 6: Fechamento
 - [x] **Task 5.14**: Teste ponta a ponta, contraste, teclado, README e remoção dos apelidos de tokens antigos.
+
+---
+
+## 🛡️ Fase 6: Demonstração Pública (UC31, ADR 0015)
+
+- [x] **Task 6.1**: Limite de requisições por IP. Aceite: 30 chamadas simultâneas com limite 20 aceitam exatamente 20; outro IP não é afetado; resposta `429` com `Retry-After`; a janela reinicia depois de vencida.
+- [x] **Task 6.2**: Renovação diária e seed no mesmo módulo. Aceite: teste em transação com rollback confirma as quatro contas, os 16 eventos com identificadores estáveis e datas futuras e o estoque completo; sem o segredo, `401`; `npm run db:seed` continua funcionando.
+- [x] **Task 6.3**: Limites de tamanho do evento, erro de dados renovados (`409`) e aviso no cadastro.

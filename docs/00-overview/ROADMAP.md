@@ -72,13 +72,14 @@ gantt
 
 ### 🌟 Marco 3: Fase 3 - Escala e Recursos Avançados
 
-- [x] **Módulo 5: Analytics e Recursos Avançados (UC25 a UC30)**: [`docs/01-use-cases/05-ANALYTICS-AND-ADVANCED.md`](../01-use-cases/05-ANALYTICS-AND-ADVANCED.md)
+- [x] **Módulo 5: Analytics e Recursos Avançados (UC25 a UC31)**: [`docs/01-use-cases/05-ANALYTICS-AND-ADVANCED.md`](../01-use-cases/05-ANALYTICS-AND-ADVANCED.md)
   - [x] UC25: Busca e Filtros Multicritério
   - [x] UC26: Painel Analítico e Métricas do Organizador
   - [x] UC27: Cancelamento de Ingresso com Devolução ao Estoque
   - [x] UC28: Sincronização do Mapa por Consulta Periódica (ADR 0013)
   - [x] UC29: Containerização e Orquestração com Docker Compose
   - [x] UC30: Bateria Completa de Testes Automatizados
+  - [x] UC31: Proteção do Ambiente Público de Demonstração
 - [ ] Publicação em produção na nuvem (Vercel + Supabase/PostgreSQL com pooler Supavisor).
 
 ---

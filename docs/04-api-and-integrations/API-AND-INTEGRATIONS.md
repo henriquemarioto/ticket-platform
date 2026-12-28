@@ -530,3 +530,23 @@ export interface AnalyticsResponse {
   }>;
 }
 ```
+
+## 9. Limite de Requisições
+
+As rotas da tabela em [UC31 RN01](../01-use-cases/05-ANALYTICS-AND-ADVANCED.md) respondem `429` acima do limite, com o cabeçalho `Retry-After`:
+
+```json
+{
+  "error": "Muitas tentativas. Tente de novo em 8 minutos.",
+  "code": "RATE_LIMITED",
+  "retryAfterSeconds": 463
+}
+```
+
+## 10. Renovação da Demonstração (`GET /api/cron/reset-demo`)
+
+Chamada pelo Vercel Cron com `Authorization: Bearer <CRON_SECRET>`. **Apaga todos os dados de visitantes** e recria a demonstração (UC31 RN06). Responde `401` sem o segredo correto.
+
+```json
+{ "success": true, "events": 16, "removedUsers": 12 }
+```
