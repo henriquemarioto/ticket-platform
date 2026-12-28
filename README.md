@@ -1,5 +1,7 @@
 # Ticket Platform
 
+🌐 **Demonstração online:** [https://ticket-platform-sooty.vercel.app](https://ticket-platform-sooty.vercel.app)
+
 > 📖 **Leitura Recomendada**: Confira o **[Relato Técnico & Evolução do Projeto](./docs/PROJECT-EVOLUTION-AND-STORY.md)** para entender a visão inicial, o que mudou ao longo do desenvolvimento, dificuldades com APIs externas, decisões de backend/design e o uso do Graphify.
 
 Bem-vindo ao repositório principal da **Plataforma de Eventos e Ingressos**, um projeto de portfólio.
