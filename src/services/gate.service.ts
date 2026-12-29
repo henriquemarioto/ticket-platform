@@ -1,3 +1,4 @@
+import { sortGateEvents } from "@/lib/gate-events";
 import { prisma } from "@/lib/prisma";
 import { logger } from "@/lib/logger";
 import { parseAndVerifyQRPayload } from "@/lib/crypto";
@@ -296,7 +297,6 @@ export async function listAuthorizedGatekeeperEvents(gatekeeperId: string) {
       status: { in: [EventStatus.PUBLISHED, EventStatus.CLOSED] },
       gatekeepers: { some: { gatekeeperId } },
     },
-    orderBy: { eventDate: "asc" },
     select: {
       id: true,
       title: true,
@@ -316,7 +316,7 @@ export async function listAuthorizedGatekeeperEvents(gatekeeperId: string) {
     },
   });
 
-  return events.map((event) => {
+  const gateEvents = events.map((event) => {
     const totalSold = event.tickets.filter((t) => t.status === "ACTIVE" || t.status === "USED").length;
     const totalCheckedIn = event.tickets.filter((t) => t.status === "USED").length;
     const eventEndTime = event.endDate
@@ -348,4 +348,6 @@ export async function listAuthorizedGatekeeperEvents(gatekeeperId: string) {
       totalCheckedIn,
     };
   });
+
+  return sortGateEvents(gateEvents);
 }
