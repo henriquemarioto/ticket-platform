@@ -1,12 +1,13 @@
 import { afterAll, afterEach, beforeAll, beforeEach, describe, expect, it, vi } from "vitest";
 import { NextRequest } from "next/server";
-import { Prisma, type User } from "@prisma/client";
+import { EventCategory, Prisma, type User } from "@prisma/client";
 import { prisma } from "@/lib/prisma";
 import { handleApiError } from "@/services/errors";
 import { buildDemoEvents } from "@/lib/demo/events-catalog";
 import { DEMO_USERS, resetDemoData } from "@/lib/demo/reset-demo-data";
 import { GET as keepAliveRoute } from "@/app/api/cron/keep-alive/route";
 import { GET as resetDemoRoute } from "@/app/api/cron/reset-demo/route";
+import { getBrasiliaDateKey } from "@/lib/utils/date-formatters";
 import { proxy } from "@/proxy";
 import { cleanupUsers, createEvent, createGeneralSector, createUser } from "./helpers";
 
@@ -19,6 +20,8 @@ vi.mock("@/lib/demo/reset-demo-data", async (importOriginal) => ({
 const { resetDemoData: realResetDemoData } = await vi.importActual<typeof import("@/lib/demo/reset-demo-data")>(
   "@/lib/demo/reset-demo-data"
 );
+
+const DEMO_EVENT_COUNT = 40;
 
 class Rollback extends Error {}
 
@@ -66,10 +69,10 @@ describe("Renovação dos dados de demonstração (UC31)", () => {
     await inRolledBackTransaction(async (tx) => {
       const first = await realResetDemoData(tx);
       const firstIds = (await tx.event.findMany({ select: { id: true } })).map(({ id }) => id).sort();
-      expect(first.events).toBe(16);
+      expect(first.events).toBe(DEMO_EVENT_COUNT);
       expect(first.removedUsers).toBeGreaterThanOrEqual(1);
 
-      expect(await realResetDemoData(tx)).toEqual({ events: 16, removedUsers: 0 });
+      expect(await realResetDemoData(tx)).toEqual({ events: DEMO_EVENT_COUNT, removedUsers: 0 });
 
       const users = await tx.user.findMany();
       expect(users.map(({ email }) => email).sort()).toEqual(DEMO_USERS.map(({ email }) => email).sort());
@@ -77,7 +80,7 @@ describe("Renovação dos dados de demonstração (UC31)", () => {
 
       const events = await tx.event.findMany({ include: { gatekeepers: true, sectors: { include: { seats: true } } } });
       expect(events.map(({ id }) => id).sort()).toEqual(firstIds);
-      expect(firstIds).toHaveLength(16);
+      expect(firstIds).toHaveLength(DEMO_EVENT_COUNT);
       expect(firstIds).toContain("demo-festival-indie-rock");
 
       for (const event of events) {
@@ -94,6 +97,22 @@ describe("Renovação dos dados de demonstração (UC31)", () => {
     });
 
     expect(await snapshot()).toEqual(before);
+  });
+
+  it("o catálogo é variado, sem ids nem fotos repetidos", () => {
+    const events = buildDemoEvents(new Date());
+    const countByCategory = (category: EventCategory) => events.filter((event) => event.category === category).length;
+
+    expect(new Set(events.map(({ id }) => id)).size).toBe(DEMO_EVENT_COUNT);
+    expect(new Set(events.map(({ bannerUrl }) => bannerUrl)).size).toBe(DEMO_EVENT_COUNT);
+    expect(new Set(events.map(({ eventDate }) => getBrasiliaDateKey(eventDate).slice(0, 7))).size).toBeGreaterThanOrEqual(4);
+
+    for (const category of Object.values(EventCategory)) {
+      expect(countByCategory(category), category).toBeGreaterThanOrEqual(8);
+    }
+    for (const { id, description } of events) {
+      expect(description.length, id).toBeGreaterThanOrEqual(300);
+    }
   });
 
   it("chave estrangeira de dado apagado vira 409 DEMO_DATA_RESET", async () => {
@@ -167,7 +186,7 @@ describe("Renovação dos dados de demonstração (UC31)", () => {
 
     beforeEach(() => {
       vi.stubEnv("CRON_SECRET", "segredo-de-teste");
-      vi.mocked(resetDemoData).mockReset().mockResolvedValue({ events: 16, removedUsers: 3 });
+      vi.mocked(resetDemoData).mockReset().mockResolvedValue({ events: DEMO_EVENT_COUNT, removedUsers: 3 });
     });
 
     afterEach(() => vi.unstubAllEnvs());
@@ -191,7 +210,7 @@ describe("Renovação dos dados de demonstração (UC31)", () => {
       const response = await call("Bearer segredo-de-teste");
 
       expect(response.status).toBe(200);
-      expect(await response.json()).toEqual({ success: true, events: 16, removedUsers: 3 });
+      expect(await response.json()).toEqual({ success: true, events: DEMO_EVENT_COUNT, removedUsers: 3 });
       expect(resetDemoData).toHaveBeenCalledOnce();
     });
 

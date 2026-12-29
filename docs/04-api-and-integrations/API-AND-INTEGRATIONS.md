@@ -548,7 +548,7 @@ As rotas da tabela em [UC31 RN01](../01-use-cases/05-ANALYTICS-AND-ADVANCED.md) 
 Chamada pelo Vercel Cron com `Authorization: Bearer <CRON_SECRET>`. **Apaga todos os dados de visitantes** e recria a demonstração (UC31 RN06). Responde `401` sem o segredo correto.
 
 ```json
-{ "success": true, "events": 16, "removedUsers": 12 }
+{ "success": true, "events": 40, "removedUsers": 12 }
 ```
 
 ## 11. Manutenção Diária (`GET /api/cron/keep-alive`)
