@@ -2,6 +2,7 @@ import { NextRequest, NextResponse } from "next/server";
 import { requireRole } from "@/lib/auth";
 import { updateEventStatusSchema } from "@/lib/validations/events";
 import { updateEventStatus } from "@/services/event.service";
+import { enforceRateLimit } from "@/lib/rate-limit";
 import { handleApiError } from "@/services/errors";
 
 export async function PATCH(
@@ -9,6 +10,7 @@ export async function PATCH(
   { params }: { params: Promise<{ id: string }> }
 ) {
   try {
+    await enforceRateLimit(request, "updateEvent");
     const session = await requireRole(
       "ORGANIZER",
       "Apenas organizadores podem alterar o status de eventos."

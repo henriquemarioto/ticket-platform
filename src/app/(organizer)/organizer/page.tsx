@@ -8,6 +8,7 @@ import { EventPhoto } from "@/components/ui/event-photo";
 import { EventStatusActions } from "@/components/modules/events/EventStatusActions";
 import { EventGatekeeperButton } from "@/components/modules/organizer/EventGatekeeperButton";
 import { OccupancyBar } from "@/components/modules/organizer/occupancy-bar";
+import { isDemoEvent } from "@/lib/demo/demo-lock";
 import { formatShortDateRange } from "@/lib/utils/date-formatters";
 import { getEventCategoryLabel } from "@/lib/constants/event-categories";
 import { Plus } from "lucide-react";
@@ -60,6 +61,7 @@ export default async function OrganizerDashboardPage() {
           {events.map((event) => {
             const totalCapacity = event.sectors.reduce((acc, sector) => acc + sector.totalCapacity, 0);
             const { soldTickets } = event;
+            const isDemo = isDemoEvent(event.id);
             const isFinal = event.status === "FINISHED" || event.status === "CANCELLED";
 
             return (
@@ -98,13 +100,17 @@ export default async function OrganizerDashboardPage() {
                 </div>
 
                 <div className="flex flex-wrap items-center gap-2 md:col-span-2 xl:col-span-1 xl:justify-end">
-                  <EventStatusActions
-                    eventId={event.id}
-                    currentStatus={event.status}
-                    activeTickets={event.activeTickets}
-                  />
+                  {isDemo ? (
+                    <span className="text-sm text-muted">Evento de demonstração</span>
+                  ) : (
+                    <EventStatusActions
+                      eventId={event.id}
+                      currentStatus={event.status}
+                      activeTickets={event.activeTickets}
+                    />
+                  )}
                   <EventGatekeeperButton eventId={event.id} eventTitle={event.title} />
-                  {!isFinal && (
+                  {!isDemo && !isFinal && (
                     <Link
                       href={`/organizer/events/${event.id}/edit`}
                       aria-label={`Editar ${event.title}`}

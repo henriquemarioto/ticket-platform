@@ -21,7 +21,12 @@ export function Tilt({ className, children }: { className?: string; children: Re
   return (
     <div
       className={className}
-      onPointerMove={(event) => applyTilt(event.currentTarget, event.currentTarget.getBoundingClientRect(), event)}
+      onPointerMove={(event) => {
+        const { left, width, top, bottom } = event.currentTarget.getBoundingClientRect();
+        const visibleTop = Math.max(top, 0);
+        const height = Math.min(bottom, window.innerHeight) - visibleTop;
+        applyTilt(event.currentTarget, { left, width, top: visibleTop, height }, event);
+      }}
       onPointerLeave={(event) => resetTilt(event.currentTarget)}
     >
       {children}

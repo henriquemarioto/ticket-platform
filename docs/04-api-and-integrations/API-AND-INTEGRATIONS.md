@@ -548,7 +548,7 @@ As rotas da tabela em [UC31 RN01](../01-use-cases/05-ANALYTICS-AND-ADVANCED.md) 
 Chamada pelo Vercel Cron com `Authorization: Bearer <CRON_SECRET>`. **Apaga todos os dados de visitantes** e recria a demonstração (UC31 RN06). Responde `401` sem o segredo correto.
 
 ```json
-{ "success": true, "events": 16, "removedUsers": 12 }
+{ "success": true, "events": 40, "removedUsers": 12 }
 ```
 
 ## 11. Manutenção Diária (`GET /api/cron/keep-alive`)
@@ -558,3 +558,18 @@ Usa a mesma autorização. Apaga os contadores de requisições vencidos (UC31 R
 ```json
 { "success": true, "removedCounters": 8 }
 ```
+
+## 12. Evento de Demonstração Protegido
+
+`PUT /api/events/[id]`, `PATCH /api/events/[id]/status` e a remoção do operador de portaria oficial respondem `403` para os eventos do catálogo de demonstração ([UC31 RN14](../01-use-cases/05-ANALYTICS-AND-ADVANCED.md)):
+
+```json
+{
+  "error": "Este evento faz parte da demonstração e não pode ser alterado. Crie o seu para testar.",
+  "code": "DEMO_EVENT_LOCKED"
+}
+```
+
+## 13. Linguagem Imprópria
+
+Os textos livres gravados pela API passam pela verificação do UC31 RN15. Um termo recusado gera o erro de validação comum da rota (`400`), com a mensagem "Este texto tem linguagem imprópria. Reescreva para continuar." no campo.

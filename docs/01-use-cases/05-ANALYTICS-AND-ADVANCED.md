@@ -758,6 +758,7 @@ Funcionalidade: Bateria Completa de Testes Automatizados
   | `login` | `POST /api/auth/login` | 20 a cada 10 min |
   | `register` | `POST /api/auth/register` | 5 por hora |
   | `createEvent` | `POST /api/events` | 10 por hora |
+  | `updateEvent` | `PUT /api/events/[id]` e `PATCH /api/events/[id]/status`, somadas | 30 por hora |
   | `createGatekeeper` | `POST /api/events/[id]/gatekeepers` | 10 por hora |
   | `reserve` | `POST /api/seats/reserve` e `POST /api/reservations/general-admission`, somadas | 20 a cada 10 min |
   | `checkout` | `POST /api/checkout/process` | 20 a cada 10 min |
@@ -776,6 +777,12 @@ Funcionalidade: Bateria Completa de Testes Automatizados
 - **RN11 - Sessão de Conta Apagada**: Uma ação feita com dados que a renovação removeu recebe `409` com o código `DEMO_DATA_RESET` e a orientação de entrar de novo, em vez de `500`.
 - **RN12 - Banco em Uso**: Todo dia, entre 5h e 6h de Brasília, `GET /api/cron/keep-alive` apaga os contadores de requisições vencidos. Essa gravação conta como atividade no plano gratuito do Supabase, que não garante que isso evite a pausa.
 - **RN13 - Portaria Sempre Testável**: Quatro eventos de demonstração ficam com os portões abertos desde a renovação e só começam no quarto dia, para que um visitante possa comprar e validar um ingresso em qualquer momento do ciclo.
+- **RN14 - Eventos de Demonstração Protegidos**: Os eventos do catálogo de demonstração, reconhecidos pelo identificador que começa com `demo-`, não podem ser editados, mudar de status nem perder o operador de portaria oficial, nem pela conta de organizador de teste, cuja senha é pública. A API responde `403` com o código `DEMO_EVENT_LOCKED` e a mensagem "Este evento faz parte da demonstração e não pode ser alterado. Crie o seu para testar.". No painel do organizador, esses eventos mostram "Evento de demonstração" no lugar das ações de editar e alterar status, e a página de edição deles volta para o painel. Vendas, relatórios e a criação de contas de portaria continuam disponíveis, e eventos criados por visitantes não mudam de comportamento.
+- **RN15 - Linguagem Imprópria**: Todo texto livre que o sistema grava é recusado se tiver palavrão, insulto discriminatório ou termo sexual explícito, em português ou inglês.
+  - **Campos**: nome e e-mail do cadastro; título, descrição, local, rua, número, bairro e cidade do evento; nome do setor e das fileiras; nome e e-mail da conta de portaria; motivo da recusa no pagamento simulado. A senha nunca é verificada.
+  - **Comparação**: por palavra inteira, sem diferenciar maiúsculas nem acentos, e também com letras repetidas, trocadas por números ou símbolos, ou separadas uma a uma por espaço ou pontuação. Palavras comuns que contêm um termo da lista, como "computador" e "disputa", e sobrenomes como "Pinto" são aceitos.
+  - **Resposta**: `400`, com a mensagem "Este texto tem linguagem imprópria. Reescreva para continuar." no campo correspondente. O formulário mostra a mesma mensagem antes de enviar.
+  - **Limite conhecido**: é uma lista de termos, sem análise de contexto. Ofensas sem palavras da lista ou com a palavra partida em sílabas passam e somem na renovação (RN06). Usos raros e legítimos de um termo da lista, como "efeito retardado", são recusados.
 
 ---
 
@@ -804,6 +811,16 @@ Funcionalidade: Proteção do ambiente público de demonstração
     Dado que os dados foram renovados há 3 dias
     Quando um cliente compra um ingresso de um evento com portões abertos
     Então a portaria consegue validá-lo na hora
+
+  Cenário: Tentativa de alterar um evento de demonstração
+    Dado que entrei com a conta de organizador de teste
+    Quando tento editar ou cancelar o evento "demo-festival-indie-rock"
+    Então a API responde 403 com "DEMO_EVENT_LOCKED" e o evento não muda
+
+  Cenário: Texto impróprio em um evento
+    Dado que sou organizador
+    Quando crio um evento com um palavrão no nome de um setor
+    Então a API responde 400, o campo do setor é apontado e nada é gravado
 
   Cenário: Chamada sem o segredo
     Quando alguém chama "/api/cron/reset-demo" sem o segredo correto

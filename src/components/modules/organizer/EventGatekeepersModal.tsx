@@ -5,6 +5,7 @@ import { Modal } from "@/components/ui/modal";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { useToast } from "@/components/ui/toast";
+import { createTemporaryGatekeeperSchema } from "@/lib/validations/gatekeeper-management";
 import { Check, Copy, RefreshCw } from "lucide-react";
 
 interface GatekeeperItem {
@@ -37,6 +38,7 @@ export function EventGatekeepersModal({
   const [autoGenerate, setAutoGenerate] = React.useState(true);
   const [customEmail, setCustomEmail] = React.useState("");
   const [customPassword, setCustomPassword] = React.useState("");
+  const [errors, setErrors] = React.useState<{ name?: string[]; email?: string[] }>({});
 
   // Last Generated Credentials Card
   const [createdAccount, setCreatedAccount] = React.useState<{
@@ -65,6 +67,7 @@ export function EventGatekeepersModal({
 
   const handleCreateGatekeeper = async (e: React.FormEvent) => {
     e.preventDefault();
+    setErrors({});
     if (!name.trim() || name.trim().length < 2) {
       toastError("Nome ou identificação da portaria é obrigatório (mínimo 2 caracteres).");
       return;
@@ -81,15 +84,20 @@ export function EventGatekeepersModal({
       }
     }
 
+    const payload = {
+      name: name.trim(),
+      autoGenerate,
+      email: autoGenerate ? undefined : customEmail.trim(),
+      password: autoGenerate ? undefined : customPassword,
+    };
+    const validation = createTemporaryGatekeeperSchema.safeParse(payload);
+    if (!validation.success) {
+      setErrors(validation.error.flatten().fieldErrors);
+      return;
+    }
+
     setIsCreating(true);
     try {
-      const payload = {
-        name: name.trim(),
-        autoGenerate,
-        email: autoGenerate ? undefined : customEmail.trim(),
-        password: autoGenerate ? undefined : customPassword,
-      };
-
       const res = await fetch(`/api/events/${eventId}/gatekeepers`, {
         method: "POST",
         headers: { "Content-Type": "application/json" },
@@ -204,6 +212,7 @@ Acesse: ${window.location.origin}/login`;
             value={name}
             onChange={(e) => setName(e.target.value)}
             placeholder="Ex: Portão A ou Roberto Silva"
+            error={errors.name?.[0]}
           />
           <label className="flex min-h-11 cursor-pointer items-center gap-3 text-sm font-medium">
             <input
@@ -222,6 +231,7 @@ Acesse: ${window.location.origin}/login`;
                 value={customEmail}
                 onChange={(e) => setCustomEmail(e.target.value)}
                 placeholder="portaria@empresa.com"
+                error={errors.email?.[0]}
               />
               <Input
                 label="Senha"

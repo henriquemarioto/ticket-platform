@@ -1,4 +1,5 @@
 import { z } from "zod";
+import { appropriateLanguage } from "./language";
 
 export const emailSchema = z
   .string()
@@ -15,8 +16,8 @@ export type LoginInput = z.infer<typeof loginSchema>;
 
 export const registerSchema = z
   .object({
-    name: z.string().min(3, "O nome deve ter pelo menos 3 caracteres"),
-    email: emailSchema,
+    name: z.string().min(3, "O nome deve ter pelo menos 3 caracteres").check(appropriateLanguage),
+    email: emailSchema.check(appropriateLanguage),
     password: z.string().min(6, "A senha deve ter no mínimo 6 caracteres"),
     confirmPassword: z.string(),
     role: z.enum(["CUSTOMER", "ORGANIZER"]).default("CUSTOMER"),

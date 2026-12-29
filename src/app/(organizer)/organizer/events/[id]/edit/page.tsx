@@ -2,6 +2,7 @@ import { redirect } from "next/navigation";
 import { getSession } from "@/lib/auth";
 import { prisma } from "@/lib/prisma";
 import { EditEventForm, EditEventInitialData } from "@/components/modules/events/EditEventForm";
+import { isDemoEvent } from "@/lib/demo/demo-lock";
 import { formatToDatetimeLocal } from "@/lib/utils/date-formatters";
 
 interface EditEventPageProps {
@@ -16,7 +17,7 @@ export default async function EditEventPage({ params }: EditEventPageProps) {
   }
 
   const { id } = await params;
-  if (!id) {
+  if (!id || isDemoEvent(id)) {
     redirect("/organizer");
   }
 

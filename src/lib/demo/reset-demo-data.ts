@@ -1,18 +1,18 @@
 import { randomUUID } from 'crypto';
 import { EventStatus, Prisma, Role, SectorType } from '@prisma/client';
 import bcrypt from 'bcryptjs';
+import { DEMO_GATEKEEPER_EMAIL } from './demo-lock';
 import { buildDemoEvents } from './events-catalog';
 
 export const DEMO_PASSWORD = 'Senha123!';
 
 const ORGANIZER_EMAIL = 'organizador@ticketplatform.test';
-const GATEKEEPER_EMAIL = 'portaria@ticketplatform.test';
 
 export const DEMO_USERS = [
   { email: ORGANIZER_EMAIL, name: 'Organizador Oficial', role: Role.ORGANIZER },
   { email: 'cliente1@ticketplatform.test', name: 'Lucas Silva (Cliente Primário)', role: Role.CUSTOMER },
   { email: 'cliente2@ticketplatform.test', name: 'Camila Santos (Cliente Secundária)', role: Role.CUSTOMER },
-  { email: GATEKEEPER_EMAIL, name: 'Roberto Validador Portaria', role: Role.GATEKEEPER },
+  { email: DEMO_GATEKEEPER_EMAIL, name: 'Roberto Validador Portaria', role: Role.GATEKEEPER },
 ];
 
 /** Apaga tudo e recria os dados de demonstração (UC31). Exige uma transação para ser tudo ou nada. */
@@ -41,7 +41,7 @@ export async function resetDemoData(tx: Prisma.TransactionClient) {
 
   const demoEvents = buildDemoEvents(new Date());
   const organizerId = userIds.get(ORGANIZER_EMAIL)!;
-  const gatekeeperId = userIds.get(GATEKEEPER_EMAIL)!;
+  const gatekeeperId = userIds.get(DEMO_GATEKEEPER_EMAIL)!;
 
   const events: Prisma.EventCreateManyInput[] = [];
   const sectors: Prisma.SectorCreateManyInput[] = [];

@@ -635,6 +635,7 @@ flowchart TD
 - **RN03 - Assentos com Status Inicial Disponível**: Todos os assentos criados no seed inicial devem ter o status `AVAILABLE`, permitindo testar a reserva imediatamente.
 - **RN04 - Vínculo Total da Portaria**: A conta de portaria padrão (`portaria@ticketplatform.test`) deve ser vinculada a todos os eventos gerados na seed através da tabela `event_gatekeepers`, garantindo que o operador possa selecionar e validar qualquer evento do catálogo de testes.
 - **RN05 - Datas Dinâmicas e Disponibilidade Integral (100%)**: As datas e horários dos eventos semeados são calculados dinamicamente a partir do momento de execução (`Date.now()`). O catálogo contempla múltiplos eventos ocorrendo na data atual com portões abertos (`entryStartTime <= now`, `endDate > now`) e eventos distribuídos nos dias e semanas seguintes. A seed inicial não pré-gera ingressos comprados nem pedidos fictícios, mantendo todos os assentos com status `AVAILABLE` e todos os setores com 100% de capacidade disponível (`availableCapacity = totalCapacity`), permitindo que qualquer pessoa execute o fluxo completo de compra e emissão de ponta a ponta.
+- **RN06 - Catálogo Populado**: A seed cria 40 eventos, com ao menos 8 por categoria (`SHOW`, `MOVIE`, `THEATER` e `FESTIVAL`), em várias cidades e distribuídos por cerca de 4 meses, para que busca, filtros e agrupamento por mês tenham o que mostrar. Cada evento tem uma foto só dele e um identificador fixo (UC31 RN08), e a descrição tem ao menos 300 caracteres.
 
 ---
 

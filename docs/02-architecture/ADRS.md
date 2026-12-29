@@ -363,9 +363,11 @@ O projeto fica aberto em um portfólio, com contas de teste públicas e planos g
 - Deixar o limite geral de tráfego, inclusive das leituras, para uma regra do Firewall da Vercel, que barra antes de a função rodar.
 - Renovar os dados com um Vercel Cron a cada 3 dias e manter o banco em uso com outro, diário, que só apaga contadores vencidos. O catálogo de demonstração fica em um módulo usado tanto pelo seed quanto pela tarefa.
 - Usar `TRUNCATE` na renovação, que devolve o espaço em disco na hora.
+- Travar os eventos de demonstração pelo prefixo `demo-` do identificador, sem coluna nova no banco.
+- Recusar linguagem imprópria com uma lista própria de termos nos schemas Zod, os mesmos do formulário e da API.
 
-Redis gerenciado (como Upstash) foi descartado por exigir mais um serviço e mais credenciais para um volume pequeno.
+Redis gerenciado (como Upstash) foi descartado por exigir mais um serviço e mais credenciais para um volume pequeno. Um serviço externo de moderação foi descartado pelo mesmo motivo, por acrescentar espera a cada gravação e por enviar textos de visitantes a terceiros.
 
 ## 3. Consequências
 - **Positivas**: nenhum serviço ou biblioteca nova; o limite vale entre instâncias; a limpeza também renova as datas dos eventos.
-- **Negativas**: cada ação limitada faz uma escrita a mais; a janela fixa admite até o dobro do limite na virada; quem usa muitos IPs só é contido pelo Firewall; o que visitantes criam, inclusive conteúdo impróprio, pode durar até 3 dias.
+- **Negativas**: cada ação limitada faz uma escrita a mais; a janela fixa admite até o dobro do limite na virada; quem usa muitos IPs só é contido pelo Firewall; o que visitantes criam pode durar até 3 dias, inclusive ofensas que a lista de termos não reconhece.
