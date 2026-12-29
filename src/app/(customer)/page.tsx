@@ -18,6 +18,7 @@ import { TicketStrip } from "@/components/modules/home/ticket-strip";
 import { pickFeatured } from "@/components/modules/home/featured";
 import { getAvailability, splitTitle } from "@/components/modules/home/format";
 import { BackgroundIcons } from "@/components/ui/background-icons";
+import { Tilt } from "@/components/ui/tilt";
 
 type HomeEvent = Awaited<ReturnType<typeof listPublicEvents>>[number];
 
@@ -73,24 +74,26 @@ export default async function HomePage() {
   return (
     <>
       <FeaturedCarousel slides={slides} />
-      <section aria-labelledby="programacao" className="page-shell py-16 lg:py-28">
-        <Reveal>
-          <h2 id="programacao" className="display-page">
-            Programação
-          </h2>
-        </Reveal>
-        <div className="mb-10 mt-6">
-          <EventFinder />
-        </div>
-        <ProgramList items={events.slice(0, PROGRAM_SIZE).map(toProgramItem)} />
-        <Link
-          href="/events"
-          className="display mt-8 inline-flex min-h-11 items-center gap-2 text-2xl underline-offset-4 hover:underline"
-        >
-          <span aria-hidden="true">+</span>
-          {events.length === 1 ? "Ver 1 evento" : `Ver todos os ${events.length} eventos`}
-        </Link>
-      </section>
+      <Tilt>
+        <section aria-labelledby="programacao" className="page-shell py-16 lg:py-28">
+          <Reveal>
+            <h2 id="programacao" className="display-page">
+              Programação
+            </h2>
+          </Reveal>
+          <div className="mb-10 mt-6">
+            <EventFinder />
+          </div>
+          <ProgramList items={events.slice(0, PROGRAM_SIZE).map(toProgramItem)} />
+          <Link
+            href="/events"
+            className="display mt-8 inline-flex min-h-11 items-center gap-2 text-2xl underline-offset-4 hover:underline"
+          >
+            <span aria-hidden="true">+</span>
+            {events.length === 1 ? "Ver 1 evento" : `Ver todos os ${events.length} eventos`}
+          </Link>
+        </section>
+      </Tilt>
       {categories.length >= MIN_CATEGORIES && <CategoryPhotos categories={categories} />}
       <TicketMarquee />
       <Faq />

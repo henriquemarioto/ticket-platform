@@ -5,7 +5,6 @@ import Link from "next/link";
 import { cn } from "@/lib/utils";
 import { EventPhoto } from "@/components/ui/event-photo";
 import { Reveal } from "@/components/ui/reveal";
-import { Tilt } from "@/components/ui/tilt";
 
 export interface ProgramItem {
   id: string;
@@ -23,7 +22,7 @@ export function ProgramList({ items }: { items: ProgramItem[] }) {
   const [activeId, setActiveId] = useState(items[0].id);
 
   return (
-    <Tilt className="grid gap-12 lg:grid-cols-[minmax(0,1fr)_22rem] xl:grid-cols-[minmax(0,1fr)_26rem]">
+    <div className="grid gap-12 lg:grid-cols-[minmax(0,1fr)_22rem] xl:grid-cols-[minmax(0,1fr)_26rem]">
       <ol className="border-t border-line">
         {items.map((item) => (
           <li key={item.id} className="border-b border-line">
@@ -66,7 +65,8 @@ export function ProgramList({ items }: { items: ProgramItem[] }) {
         ))}
       </ol>
       <div aria-hidden="true" className="relative hidden lg:block">
-        <div className="sticky top-24">
+        {/* Centro da área abaixo do menu (4rem): 50vh + 2rem - metade da altura da foto, que é 5/4 da largura da coluna. */}
+        <div className="sticky top-[max(5rem,calc(50vh-11.75rem))] xl:top-[max(5rem,calc(50vh-14.25rem))]">
           <div className="tilt-plane relative aspect-4/5 overflow-hidden rounded-block bg-paper-dim">
             {items.map((item) => (
               <div
@@ -82,6 +82,6 @@ export function ProgramList({ items }: { items: ProgramItem[] }) {
           </div>
         </div>
       </div>
-    </Tilt>
+    </div>
   );
 }
