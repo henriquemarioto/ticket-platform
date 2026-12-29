@@ -232,6 +232,13 @@ O Prisma Client é gerado pelo `postinstall`. O Prettier não é verificado no C
 
 `.github/dependabot.yml` procura atualizações do npm e das GitHub Actions uma vez por semana. No npm, versões minor e patch chegam juntas em um só PR; versões major chegam em PRs separados. Todas passam pelo CI, e o merge é manual.
 
+Pacotes que só funcionam na mesma versão sobem no mesmo PR, inclusive nas major: `prisma` com `@prisma/client`, e `vitest` com `@vitest/coverage-v8`.
+
+Duas atualizações major ficam bloqueadas no arquivo, até serem feitas em tarefa própria:
+
+- **Prisma**: a migração a partir da versão 5 muda a geração do client e a camada que impede a venda dupla de assentos.
+- **TypeScript**: o `typescript-eslint`, usado pelo `eslint-config-next`, ainda não aceita a versão 7.
+
 ---
 
 ## 2. Estratégia de Deploy Contínuo (Vercel + Supabase)

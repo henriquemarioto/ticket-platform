@@ -202,7 +202,7 @@ export function SeatMap({ eventId, sectorId, price, currentUserRole }: SeatMapPr
                       )}
                       disabled={state === "reserved" || state === "sold"}
                       aria-pressed={state === "available" || state === "selected" ? state === "selected" : undefined}
-                      aria-label={`Assento ${seatCode(seat)}, ${
+                      aria-label={`Assento ${seat.number}, fileira ${rowName}, ${
                         state === "mine" ? "sua reserva, ir para o pagamento" : SEAT_STATES[state].label.toLowerCase()
                       }`}
                       title={`Assento ${seatCode(seat)}`}
