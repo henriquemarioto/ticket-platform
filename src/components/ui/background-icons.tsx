@@ -9,6 +9,7 @@ const SURFACES = {
   ink: { color: "bg-paper", spot: "data-active:opacity-20" },
   forest: { color: "bg-paper", spot: "data-active:opacity-20" },
   lilac: { color: "bg-ink", spot: "data-active:opacity-12" },
+  photo: { color: "bg-paper", spot: "data-active:opacity-12" },
 };
 
 const ANCHORS = {

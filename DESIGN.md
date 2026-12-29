@@ -39,7 +39,7 @@ Regras:
 - `lilac` sobre branco tem contraste 2,5: proibido para texto informativo. Sobre `ink` (7,3) pode.
 - Texto sobre `lilac` é sempre `ink`.
 - Status nunca depende só da cor: há sempre texto ou ícone.
-- Sem gradientes, exceto o escurecimento necessário para ler texto sobre foto, a base da foto do carrossel da home, que se dissolve até ficar transparente sobre `ink`, e a borda do destaque da marca d'água.
+- Sem gradientes, exceto o escurecimento necessário para ler texto sobre foto, a base da foto do carrossel da home e da página do evento, que se dissolve até ficar transparente, o topo do fundo borrado do evento, que se dissolve sob o menu, e a borda do destaque da marca d'água.
 
 ## 3. Tipografia
 
@@ -75,7 +75,7 @@ Traços grossos e arredondados, derivados das letras da marca (arco, "U", "D", g
 
 **Feijão**: dois círculos unidos por uma cintura, derivado do gancho. Cheio em `sky`, é o fundo dos atalhos do fechamento da home; vazado em `coral`, separa as frases do letreiro. É a única forma que pode ficar inteira e receber texto, e não conta no limite de três.
 
-**Marca d'água de fundo**: na home, no catálogo, em Meus ingressos, no login e no cadastro, quatro ícones de traço (ingresso, microfone, claquete e máscaras de teatro) se repetem em fileiras alternadas atrás do conteúdo, só em seções de fundo colorido: `ink` (topo da home, do catálogo e de Meus ingressos, login e cadastro), a faixa `forest` e o fechamento `lilac` da home. Opacidade de 5%: `paper` sobre `ink` e `forest`, `ink` sobre `lilac`. Fundo `paper` fica sempre limpo. Os ícones não se movem; só se acendem perto do mouse (seção 8). Não conta no limite de três formas e não aparece nos blocos `lilac` de setores e de filtros, no letreiro, em fotos, botões nem caixas de formulário.
+**Marca d'água de fundo**: na home, no catálogo, na página do evento, em Meus ingressos, no login e no cadastro, quatro ícones de traço (ingresso, microfone, claquete e máscaras de teatro) se repetem em fileiras alternadas atrás do conteúdo, só em seções de fundo colorido: `ink` (topo da home, do catálogo, do evento e de Meus ingressos, login e cadastro), a faixa `forest` e o fechamento `lilac` da home. Opacidade de 5%: `paper` sobre `ink` e `forest`, `ink` sobre `lilac`. Fundo `paper` fica sempre limpo. Os ícones não se movem; só se acendem perto do mouse (seção 8). Não conta no limite de três formas e não aparece nos blocos `lilac` de setores e de filtros, no letreiro, em fotos, botões nem caixas de formulário.
 
 ## 6. Componentes
 
@@ -84,6 +84,8 @@ Traços grossos e arredondados, derivados das letras da marca (arco, "U", "D", g
 - **Selo**: pílula pequena, fundo chapado.
 - **Modal**: no celular ocupa a tela a partir da base; no desktop, centralizado. Foco preso, `Esc` fecha e o foco volta à origem.
 - **Toast**: `ink` com texto `paper` e ícone na cor do status; não cobre a navegação.
+- **Aviso de portfólio**: modal padrão na primeira visita, com título, um parágrafo curto e um único botão `primary`, "Entendi".
+- **Assinatura do rodapé**: na linha do copyright, à direita no desktop e abaixo dele no celular. Texto "Desenvolvido por" em `muted-ink` seguido de um botão `outline` com o ícone do portfólio (M branco em quadrado preto, sem alterar o desenho), o nome e uma seta de link externo.
 - **Foto**: enquadrada com raio 12px. Sem imagem, bloco `lilac` com o nome do evento em display.
 
 ## 7. Telas
@@ -94,7 +96,7 @@ Traços grossos e arredondados, derivados das letras da marca (arco, "U", "D", g
   - **Dúvidas frequentes** (`paper`): coluna central estreita, perguntas separadas por linha `ink` com sinal de mais `cobalt` que vira menos ao abrir.
   - **Fechamento** (`lilac`, cantos de cima arredondados): atalhos em feijões `sky` com o nome em display.
 - **Catálogo**: título enorme que acompanha a categoria escolhida ("Shows", "Cinema"); busca, filtros e categorias em um bloco `lilac` que atravessa a fronteira entre `ink` e `paper`; eventos agrupados por mês, com o nome do mês em display. Cada evento é um cartaz: a foto ocupa o card inteiro, com data em um bloco `lilac` no canto e nome, local e preço sobre a base escurecida. Os cartazes têm tamanhos diferentes e fecham a grade do mês sem buracos.
-- **Evento**: botões de compra em `lime`; foto, nome, data e local. No celular, barra fixa com "a partir de" e botão de compra.
+- **Evento**: botões de compra em `lime`; foto, nome, data e local. Como no carrossel da home, a base da foto se dissolve no fundo e a primeira linha do nome fica sobre ela, com nome e dados recuados em relação à foto; sem foto, o nome fica abaixo do bloco. O topo `ink` tem ao fundo a própria foto do evento, em cover, bem borrada e a 10% de opacidade, atrás da marca d'água, que ali se acende menos. Os rótulos "Data", "Abertura dos portões" e "Local" usam `paper` para manter o contraste sobre qualquer foto. Sem foto, o fundo fica `ink` liso. No celular, barra fixa com "a partir de" e botão de compra.
 - **Mapa de assentos**: tela cheia no celular, com rolagem até as pontas e resumo fixo na base. Assentos com ao menos 40px.
 - **Checkout**: uma coluna de decisão; total e tempo restante sempre visíveis.
 - **Meus ingressos**: topo `ink` como o do catálogo, com título enorme (duas linhas no celular), marca d'água e uma forma `cobalt`; ingressos em blocos `lilac` com foto.
@@ -110,7 +112,7 @@ Curto e com função (150-250ms, `ease-out`) em controles e estados. Nas telas d
 - **Entrada ao rolar**: cards, itens da programação e títulos de seção sobem até 32px e aparecem em 500ms, uma única vez, ao entrar na tela por baixo. O que já está visível no carregamento não anima, e o conteúdo nunca depende da animação para aparecer.
 - **Letreiro**: desliza na horizontal ligado à rolagem; parado se a pessoa não rola, por isso dispensa botão de pausa.
 - **Formas gráficas**: nas dúvidas frequentes da home, deslizam ligadas à rolagem. Onde o navegador não suporta, ficam paradas.
-- **Marca d'água** (também em Meus ingressos, no login e no cadastro): os ícones a até 180px do mouse se destacam, com borda suave: ficam mais claros sobre `ink` e `forest` e mais escuros sobre `lilac`, sem tirar o contraste mínimo do texto. O destaque some em 200ms quando ele sai da página. Só com mouse; no toque a marca fica uniforme.
+- **Marca d'água** (também na página do evento, em Meus ingressos, no login e no cadastro): os ícones a até 180px do mouse se destacam, com borda suave: ficam mais claros sobre `ink` e `forest` e mais escuros sobre `lilac`, sem tirar o contraste mínimo do texto. O destaque some em 200ms quando ele sai da página. Só com mouse; no toque a marca fica uniforme.
 
 Nada entra em cena sozinho repetidamente, exceto o carrossel da home, que avança a cada 5s, inclusive com o mouse em movimento sobre ele, espera quando a pessoa clica, arrasta ou usa o teclado e tem botão de pausar. Checkout, mapa de assentos, organizador e portaria ficam só com o movimento curto. `prefers-reduced-motion` desliga inclinação pelo mouse, entrada, deslizamento, letreiro e o destaque da marca d'água.
 
@@ -129,4 +131,4 @@ Nada entra em cena sozinho repetidamente, exceto o carrossel da home, que avanç
 
 ## 11. Não fazer
 
-Grade de pontos, `01 //`, selo técnico decorativo, efeito de digitação, picote falso em card comum, brilho neon, fundo com desfoque, ícone em círculo ao lado de cada informação, card dentro de card.
+Grade de pontos, `01 //`, selo técnico decorativo, efeito de digitação, picote falso em card comum, brilho neon, fundo com desfoque (exceto o topo da página do evento, seção 7), ícone em círculo ao lado de cada informação, card dentro de card.

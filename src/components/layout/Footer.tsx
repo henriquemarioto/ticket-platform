@@ -1,5 +1,7 @@
 import Link from "next/link";
+import { ArrowUpRight } from "lucide-react";
 import { BrandLogo } from "@/components/ui/brand-logo";
+import { buttonClasses } from "@/components/ui/button";
 
 interface FooterLink {
   href: string;
@@ -68,7 +70,29 @@ export function Footer({ role }: { role?: string }) {
             </nav>
           ))}
         </div>
-        <p className="pb-8 text-sm text-muted-ink">&copy; {new Date().getFullYear()} Ticket Platform</p>
+        <div className="flex flex-col items-start justify-between gap-4 pb-8 text-sm text-muted-ink md:flex-row md:items-center">
+          <p>&copy; {new Date().getFullYear()} Ticket Platform</p>
+          <p className="flex flex-wrap items-center gap-x-3 gap-y-2">
+            Desenvolvido por
+            <a
+              href="https://paulomarioto.vercel.app"
+              target="_blank"
+              rel="noopener"
+              className={buttonClasses({ variant: "outline", size: "sm" })}
+            >
+              <svg viewBox="0 0 32 32" aria-hidden="true" className="size-6 shrink-0 rounded">
+                <path fill="#000" d="M0 0h32v32H0z" />
+                <path
+                  fill="#fff"
+                  d="M6 25V7h4.300L16 15l5.700-8H26v18h-4V13.500L16 22l-6-8.500V25z"
+                />
+              </svg>
+              Paulo Marioto
+              <ArrowUpRight className="size-4 shrink-0" aria-hidden="true" />
+              <span className="sr-only"> (abre em outra aba)</span>
+            </a>
+          </p>
+        </div>
       </div>
     </footer>
   );

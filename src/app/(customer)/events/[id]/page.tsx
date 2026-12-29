@@ -1,3 +1,4 @@
+import Image from "next/image";
 import { notFound } from "next/navigation";
 import { MapPin } from "lucide-react";
 import { getPublicEvent } from "@/services/event.service";
@@ -7,7 +8,9 @@ import { cn } from "@/lib/utils";
 import { formatCurrency } from "@/lib/utils/currency";
 import { formatShortDateRange, getBrasiliaDateKey, getEventDateParts } from "@/lib/utils/date-formatters";
 import { getEventCategoryLabel } from "@/lib/constants/event-categories";
+import { isAllowedImageUrl } from "@/lib/constants/image-hosts";
 import { Badge } from "@/components/ui/badge";
+import { BackgroundIcons } from "@/components/ui/background-icons";
 import { buttonClasses } from "@/components/ui/button";
 import { EventPhoto } from "@/components/ui/event-photo";
 import { EventBuyBar } from "@/components/modules/events/event-buy-bar";
@@ -48,15 +51,36 @@ export default async function EventDetailsPage({ params }: { params: Params }) {
 
   return (
     <>
-      <section data-surface="ink" className="bg-ink pb-20 pt-4 text-paper lg:pb-16 lg:pt-8">
+      <section data-surface="ink" className="relative overflow-clip bg-ink pb-20 pt-4 text-paper lg:pb-16 lg:pt-8">
+        {event.bannerUrl && (
+          <div
+            aria-hidden="true"
+            className="pointer-events-none absolute inset-0 overflow-hidden opacity-10 mask-t-from-[calc(100%-10rem)]"
+          >
+            <Image
+              src={event.bannerUrl}
+              alt=""
+              fill
+              sizes="256px"
+              unoptimized={!isAllowedImageUrl(event.bannerUrl)}
+              className="scale-125 object-cover blur-3xl"
+            />
+          </div>
+        )}
+        <BackgroundIcons surface={event.bannerUrl ? "photo" : "ink"} />
         <div
           className={cn(
-            "page-shell hero-poster @container",
+            "page-shell relative hero-poster @container",
             name.length > 24 ? "hero-poster-xlong" : "hero-poster-long"
           )}
           style={{ "--longest-word": longestWord } as React.CSSProperties}
         >
-          <div className="relative h-[clamp(15rem,50svh,34rem)] overflow-hidden rounded-block bg-ink-raised">
+          <div
+            className={cn(
+              "relative h-[clamp(15rem,50svh,34rem)] overflow-hidden rounded-block bg-ink-raised",
+              event.bannerUrl && "photo-fade"
+            )}
+          >
             <EventPhoto
               src={event.bannerUrl}
               title={event.title}
@@ -64,13 +88,24 @@ export default async function EventDetailsPage({ params }: { params: Params }) {
               fallbackClassName="hidden"
               preload
             />
+            {event.bannerUrl && (
+              <div
+                aria-hidden="true"
+                className="pointer-events-none absolute inset-x-0 bottom-0 h-1/2 bg-linear-to-t from-ink/70 to-transparent"
+              />
+            )}
             <div className="absolute left-3 top-3 flex gap-1.5">
               <Badge className="bg-paper">{getEventCategoryLabel(event.category)}</Badge>
               {event.isAdult && <Badge className="bg-ink text-paper">18 anos</Badge>}
             </div>
           </div>
 
-          <h1 className="mt-6 lg:mt-10">
+          <h1
+            className={cn(
+              "relative px-3 md:px-8 lg:px-12",
+              event.bannerUrl ? "mt-[calc(var(--name-size)*-0.8)]" : "mt-6 lg:mt-10"
+            )}
+          >
             <span className="block text-balance text-(length:--name-size) leading-[0.98]">{name}</span>
             {complement && (
               <>
@@ -80,21 +115,21 @@ export default async function EventDetailsPage({ params }: { params: Params }) {
             )}
           </h1>
 
-          <dl className="mt-8 grid gap-x-10 gap-y-5 text-lg leading-snug sm:grid-cols-2 lg:mr-[29rem]">
+          <dl className="mt-8 grid gap-x-10 gap-y-5 px-3 text-lg leading-snug sm:grid-cols-2 md:px-8 lg:mr-[29rem] lg:px-12">
             <div>
-              <dt className="text-sm text-muted-ink">Data</dt>
+              <dt className="text-sm">Data</dt>
               <dd className="font-bold tabular-nums">
                 {formatShortDateRange(event.eventDate, event.endDate)}
               </dd>
             </div>
             <div>
-              <dt className="text-sm text-muted-ink">Abertura dos portões</dt>
+              <dt className="text-sm">Abertura dos portões</dt>
               <dd className="font-bold tabular-nums">
                 {formatMomentRelativeTo(event.entryStartTime, event.eventDate)}
               </dd>
             </div>
             <div className="sm:col-span-2">
-              <dt className="text-sm text-muted-ink">Local</dt>
+              <dt className="text-sm">Local</dt>
               <dd className="font-bold">
                 {event.locationName}, {event.city}
               </dd>

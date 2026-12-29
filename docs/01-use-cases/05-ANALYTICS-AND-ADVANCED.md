@@ -783,6 +783,8 @@ Funcionalidade: Bateria Completa de Testes Automatizados
   - **Comparação**: por palavra inteira, sem diferenciar maiúsculas nem acentos, e também com letras repetidas, trocadas por números ou símbolos, ou separadas uma a uma por espaço ou pontuação. Palavras comuns que contêm um termo da lista, como "computador" e "disputa", e sobrenomes como "Pinto" são aceitos.
   - **Resposta**: `400`, com a mensagem "Este texto tem linguagem imprópria. Reescreva para continuar." no campo correspondente. O formulário mostra a mesma mensagem antes de enviar.
   - **Limite conhecido**: é uma lista de termos, sem análise de contexto. Ofensas sem palavras da lista ou com a palavra partida em sílabas passam e somem na renovação (RN06). Usos raros e legítimos de um termo da lista, como "efeito retardado", são recusados.
+- **RN16 - Aviso de Portfólio**: Na primeira visita, em qualquer página, um modal avisa que o site é um projeto de portfólio e não vende ingressos de verdade: os eventos não estão à venda, nada é cobrado e os ingressos não valem. Fechar de qualquer forma (botão, X, `Esc` ou clique fora) conta como leitura, e o aviso não volta naquele navegador. Se o navegador bloquear o armazenamento local, o aviso fecha normalmente e reaparece ao recarregar a página.
+- **RN17 - Autoria**: O rodapé identifica quem desenvolveu o projeto, Paulo Marioto, com o ícone do portfólio e um link para `https://paulomarioto.vercel.app`, que abre em outra aba. Aparece para todos os perfis, inclusive a portaria.
 
 ---
 
@@ -821,6 +823,12 @@ Funcionalidade: Proteção do ambiente público de demonstração
     Dado que sou organizador
     Quando crio um evento com um palavrão no nome de um setor
     Então a API responde 400, o campo do setor é apontado e nada é gravado
+
+  Cenário: Aviso na primeira visita
+    Dado que nunca abri o site neste navegador
+    Quando abro qualquer página
+    Então vejo o aviso de que o site é um portfólio e não vende ingressos de verdade
+    E depois de fechar, o aviso não aparece nas próximas páginas nem ao recarregar
 
   Cenário: Chamada sem o segredo
     Quando alguém chama "/api/cron/reset-demo" sem o segredo correto
