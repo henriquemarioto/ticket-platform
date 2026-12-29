@@ -94,8 +94,8 @@ test("cliente compra o assento A1 e a portaria valida o ingresso uma única vez"
   await expectAccessible(page, "evento");
 
   await page.getByRole("button", { name: /^Ver lugares/ }).click();
-  await page.getByRole("button", { name: "Assento A1, livre" }).click();
-  await expect(page.getByRole("button", { name: "Assento A1, selecionado" })).toBeVisible();
+  await page.getByRole("button", { name: "Assento 1, fileira A, livre" }).click();
+  await expect(page.getByRole("button", { name: "Assento 1, fileira A, selecionado" })).toBeVisible();
   await expectAccessible(page, "mapa de assentos");
 
   await page.getByRole("button", { name: "Avançar para pagamento" }).click();
