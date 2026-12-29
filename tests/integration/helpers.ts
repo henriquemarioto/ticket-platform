@@ -34,11 +34,12 @@ export async function loginAs(user: User | null) {
 
 export async function createEvent(
   organizerId: string,
-  overrides: { status?: EventStatus; eventDate?: Date; entryStartTime?: Date } = {}
+  overrides: { id?: string; status?: EventStatus; eventDate?: Date; entryStartTime?: Date } = {}
 ): Promise<Event> {
   const eventDate = overrides.eventDate ?? hoursFromNow(48);
   return prisma.event.create({
     data: {
+      id: overrides.id,
       title: "Evento de teste",
       description: "A".repeat(300),
       bannerUrl: "",

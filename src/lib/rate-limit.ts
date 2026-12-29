@@ -9,6 +9,7 @@ const LIMITS = {
   login: { max: 20, windowMs: 10 * MINUTE },
   register: { max: 5, windowMs: HOUR },
   createEvent: { max: 10, windowMs: HOUR },
+  updateEvent: { max: 30, windowMs: HOUR },
   createGatekeeper: { max: 10, windowMs: HOUR },
   reserve: { max: 20, windowMs: 10 * MINUTE },
   checkout: { max: 20, windowMs: 10 * MINUTE },

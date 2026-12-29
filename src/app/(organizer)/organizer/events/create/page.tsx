@@ -171,7 +171,8 @@ export default function CreateEventPage() {
     if (!validation.success) {
       const fieldErrors: Record<string, string> = {};
       validation.error.issues.forEach(issue => {
-        const path = issue.path.join(".");
+        // O erro de uma fileira aparece no campo de fileiras do setor.
+        const path = issue.path.slice(0, 3).join(".");
         fieldErrors[path] = issue.message;
       });
       setErrors(fieldErrors);

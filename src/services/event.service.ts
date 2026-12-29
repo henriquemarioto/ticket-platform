@@ -1,5 +1,6 @@
 import { prisma } from "@/lib/prisma";
 import { releaseExpiredReservations, releaseOverdueForListing } from "@/lib/lazy-expiration";
+import { DEMO_GATEKEEPER_EMAIL, isDemoEvent } from "@/lib/demo/demo-lock";
 import { generateSecureGatekeeperPassword } from "@/lib/crypto";
 import { withEventLock, releaseReservedStock } from "@/lib/stock";
 import {
@@ -246,8 +247,18 @@ async function assertEventOwner(organizerId: string, eventId: string) {
   return event;
 }
 
+/** A senha do organizador de teste é pública (UC31, RN14). */
+function demoEventLockedError() {
+  return new ServiceError(
+    "Este evento faz parte da demonstração e não pode ser alterado. Crie o seu para testar.",
+    403,
+    "DEMO_EVENT_LOCKED"
+  );
+}
+
 export async function updateEvent(organizerId: string, eventId: string, data: UpdateEventInput) {
   await assertEventOwner(organizerId, eventId);
+  if (isDemoEvent(eventId)) throw demoEventLockedError();
 
   return withEventLock(eventId, async (tx, event) => {
     if (STATUS_TRANSITIONS[event.status].length === 0) {
@@ -280,6 +291,7 @@ export async function updateEvent(organizerId: string, eventId: string, data: Up
 
 export async function updateEventStatus(organizerId: string, eventId: string, status: EventStatus) {
   await assertEventOwner(organizerId, eventId);
+  if (isDemoEvent(eventId)) throw demoEventLockedError();
 
   return withEventLock(eventId, async (tx, event) => {
     if (!STATUS_TRANSITIONS[event.status].includes(status)) {
@@ -506,10 +518,14 @@ export async function removeEventGatekeeper(organizerId: string, eventId: string
 
   const existingLink = await prisma.eventGatekeeper.findUnique({
     where: { eventId_gatekeeperId: { eventId, gatekeeperId } },
+    include: { gatekeeper: { select: { email: true } } },
   });
 
   if (!existingLink) {
     throw new ServiceError("Operador de portaria não encontrado neste evento.", 404);
+  }
+  if (isDemoEvent(eventId) && existingLink.gatekeeper.email === DEMO_GATEKEEPER_EMAIL) {
+    throw demoEventLockedError();
   }
 
   await prisma.eventGatekeeper.delete({

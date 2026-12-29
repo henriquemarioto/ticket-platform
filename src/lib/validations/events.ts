@@ -1,5 +1,6 @@
 import { z } from "zod";
 import { ALLOWED_IMAGE_HOSTS, isAllowedImageUrl } from "@/lib/constants/image-hosts";
+import { appropriateLanguage } from "./language";
 
 export const MIN_DESCRIPTION_LENGTH = 300;
 const MAX_TITLE_LENGTH = 120;
@@ -28,7 +29,8 @@ const newBannerUrlSchema = z
 const titleSchema = z
   .string()
   .min(3, "Título do evento é obrigatório")
-  .max(MAX_TITLE_LENGTH, `O título deve ter no máximo ${MAX_TITLE_LENGTH} caracteres`);
+  .max(MAX_TITLE_LENGTH, `O título deve ter no máximo ${MAX_TITLE_LENGTH} caracteres`)
+  .check(appropriateLanguage);
 
 const descriptionSchema = z
   .string()
@@ -36,12 +38,25 @@ const descriptionSchema = z
   .max(
     MAX_DESCRIPTION_LENGTH,
     `A descrição deve ter no máximo ${MAX_DESCRIPTION_LENGTH.toLocaleString("pt-BR")} caracteres`
-  );
+  )
+  .check(appropriateLanguage);
+
+const addressFields = {
+  locationName: z.string().min(2, "Nome do local é obrigatório").check(appropriateLanguage),
+  street: z.string().min(2, "Rua/Logradouro é obrigatório").check(appropriateLanguage),
+  number: z.string().min(1, "Número é obrigatório").check(appropriateLanguage),
+  neighborhood: z.string().min(2, "Bairro é obrigatório").check(appropriateLanguage),
+  city: z
+    .string()
+    .min(4, "Cidade e UF são obrigatórios")
+    .regex(/^.+,\s*[A-Z]{2}$/, "Campo obrigatório")
+    .check(appropriateLanguage),
+};
 
 const externalIdSchema = z.string().trim().min(1).max(100).optional();
 
 export const createSectorSchema = z.object({
-  name: z.string().min(2, "Nome do setor é obrigatório"),
+  name: z.string().min(2, "Nome do setor é obrigatório").check(appropriateLanguage),
   type: z.enum(["GENERAL_ADMISSION", "NUMBERED_SEATS"]),
   price: z.coerce.number().positive("O valor deve ser maior que zero"),
   totalCapacity: z.coerce
@@ -50,7 +65,9 @@ export const createSectorSchema = z.object({
     .max(MAX_GENERAL_CAPACITY, `Um setor de pista tem no máximo ${MAX_GENERAL_CAPACITY.toLocaleString("pt-BR")} vagas`)
     .optional(),
   rows: z
-    .array(z.string().trim().toUpperCase().min(1, "Toda fileira precisa de um nome"))
+    .array(
+      z.string().trim().toUpperCase().min(1, "Toda fileira precisa de um nome").check(appropriateLanguage)
+    )
     .max(MAX_ROWS, `Um setor numerado tem no máximo ${MAX_ROWS} fileiras`)
     .optional(),
   seatsPerRow: z.coerce
@@ -87,11 +104,7 @@ export const createEventSchema = z.object({
   category: categorySchema,
   bannerUrl: newBannerUrlSchema,
   externalId: externalIdSchema,
-  locationName: z.string().min(2, "Nome do local é obrigatório"),
-  street: z.string().min(2, "Rua/Logradouro é obrigatório"),
-  number: z.string().min(1, "Número é obrigatório"),
-  neighborhood: z.string().min(2, "Bairro é obrigatório"),
-  city: z.string().min(4, "Cidade e UF são obrigatórios").regex(/^.+,\s*[A-Z]{2}$/, "Campo obrigatório"),
+  ...addressFields,
   eventDate: z.string().datetime("Data e hora válidas são obrigatórias"),
   endDate: z.string().datetime("Data e hora de término válidas").optional().nullable().or(z.literal("")),
   entryStartTime: z.string().datetime("Data e hora de abertura dos portões válidas são obrigatórias"),
@@ -147,11 +160,7 @@ export const updateEventSchema = z.object({
   category: categorySchema,
   bannerUrl: z.string().trim(),
   externalId: externalIdSchema,
-  locationName: z.string().min(2, "Nome do local é obrigatório"),
-  street: z.string().min(2, "Rua/Logradouro é obrigatório"),
-  number: z.string().min(1, "Número é obrigatório"),
-  neighborhood: z.string().min(2, "Bairro é obrigatório"),
-  city: z.string().min(4, "Cidade e UF são obrigatórios").regex(/^.+,\s*[A-Z]{2}$/, "Campo obrigatório"),
+  ...addressFields,
   eventDate: z.string().datetime("Data e hora válidas são obrigatórias"),
   endDate: z.string().datetime("Data e hora de término válidas").optional().nullable().or(z.literal("")),
   entryStartTime: z.string().datetime("Data e hora de abertura dos portões válidas são obrigatórias"),
