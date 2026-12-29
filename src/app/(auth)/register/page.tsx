@@ -122,7 +122,7 @@ export default function RegisterPage() {
           Criar conta
         </Button>
         <p className="text-sm text-muted">
-          Este site é uma demonstração: as contas criadas aqui são apagadas todos os dias. Não use uma senha que você
+          Este site é uma demonstração: as contas criadas aqui são apagadas a cada 3 dias. Não use uma senha que você
           já usa em outro lugar.
         </p>
       </form>

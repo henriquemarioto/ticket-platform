@@ -361,11 +361,11 @@ O projeto fica aberto em um portfólio, com contas de teste públicas e planos g
 ## 2. Decisão
 - Contar requisições em uma tabela `rate_limits`, com `INSERT ... ON CONFLICT DO UPDATE` atômico, só nas ações que gravam, custam CPU ou usam cota externa.
 - Deixar o limite geral de tráfego, inclusive das leituras, para uma regra do Firewall da Vercel, que barra antes de a função rodar.
-- Renovar os dados com um Vercel Cron diário. O catálogo de demonstração fica em um módulo usado tanto pelo seed quanto pela tarefa.
+- Renovar os dados com um Vercel Cron a cada 3 dias e manter o banco em uso com outro, diário, que só apaga contadores vencidos. O catálogo de demonstração fica em um módulo usado tanto pelo seed quanto pela tarefa.
 - Usar `TRUNCATE` na renovação, que devolve o espaço em disco na hora.
 
 Redis gerenciado (como Upstash) foi descartado por exigir mais um serviço e mais credenciais para um volume pequeno.
 
 ## 3. Consequências
-- **Positivas**: nenhum serviço ou biblioteca nova; o limite vale entre instâncias; uma só tarefa limpa, renova as datas e mantém o banco em uso.
-- **Negativas**: cada ação limitada faz uma escrita a mais; a janela fixa admite até o dobro do limite na virada; quem usa muitos IPs só é contido pelo Firewall; o que visitantes criam dura no máximo um dia.
+- **Positivas**: nenhum serviço ou biblioteca nova; o limite vale entre instâncias; a limpeza também renova as datas dos eventos.
+- **Negativas**: cada ação limitada faz uma escrita a mais; a janela fixa admite até o dobro do limite na virada; quem usa muitos IPs só é contido pelo Firewall; o que visitantes criam, inclusive conteúdo impróprio, pode durar até 3 dias.

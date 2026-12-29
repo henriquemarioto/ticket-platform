@@ -31,14 +31,6 @@ export interface DemoEvent {
 }
 
 export function buildDemoEvents(now: Date): DemoEvent[] {
-  // Para eventos de HOJE com portões já abertos (prontos para validação na portaria), em hora cheia
-  const getTodayOpenEvent = (entryHoursAgo = 2, startHoursAhead = 1, durationHours = 4) => {
-    const entryStartTime = new Date(Math.floor(now.getTime() / HOUR - entryHoursAgo) * HOUR);
-    const eventDate = new Date(Math.ceil(now.getTime() / HOUR + startHoursAhead) * HOUR);
-    const endDate = new Date(eventDate.getTime() + durationHours * HOUR);
-    return { entryStartTime, eventDate, endDate };
-  };
-
   // Para eventos futuros dinâmicos a partir de hoje, no relógio de Brasília
   const getFutureDate = (daysAhead: number, hours = 20, minutes = 0, durationHours = 3, gateOpeningHours = 1) => {
     const midnight = startOfBrasiliaDay(getBrasiliaDateKey(now.getTime() + daysAhead * 24 * HOUR));
@@ -49,9 +41,15 @@ export function buildDemoEvents(now: Date): DemoEvent[] {
     return { eventDate, endDate, entryStartTime };
   };
 
+  // Portões já abertos e início no 4º dia: vendáveis e validáveis durante todo o ciclo de 3 dias, em qualquer hora da renovação
+  const getOpenGatesEvent = (hours: number, minutes: number, durationHours: number) => ({
+    ...getFutureDate(4, hours, minutes, durationHours),
+    entryStartTime: new Date((Math.floor(now.getTime() / HOUR) - 2) * HOUR),
+  });
+
   return [
     // ==========================================
-    // --- EVENTOS DE HOJE COM ENTRADA LIBERADA ---
+    // --- EVENTOS COM PORTÕES JÁ ABERTOS ---
     // ==========================================
     {
       id: 'demo-festival-indie-rock',
@@ -65,7 +63,7 @@ export function buildDemoEvents(now: Date): DemoEvent[] {
       number: '795',
       neighborhood: 'Barra Funda',
       city: 'São Paulo, SP',
-      ...getTodayOpenEvent(2, 1, 4), // Portões abertos há 2h, show em 1h
+      ...getOpenGatesEvent(16, 0, 4), // Em 4 dias, às 16h
       isAdult: false,
       sectors: [
         { name: 'Pista Geral', type: SectorType.GENERAL_ADMISSION, price: 120.0, capacity: 300 },
@@ -92,7 +90,7 @@ export function buildDemoEvents(now: Date): DemoEvent[] {
       number: '664',
       neighborhood: 'Barra Funda',
       city: 'São Paulo, SP',
-      ...getTodayOpenEvent(3, 0.5, 6), // Portões abertos há 3h, início em 30m
+      ...getOpenGatesEvent(14, 0, 6), // Em 4 dias, às 14h
       isAdult: false,
       sectors: [
         { name: 'Passe Diário Geral', type: SectorType.GENERAL_ADMISSION, price: 50.0, capacity: 500 },
@@ -112,7 +110,7 @@ export function buildDemoEvents(now: Date): DemoEvent[] {
       number: '411',
       neighborhood: 'Bela Vista',
       city: 'São Paulo, SP',
-      ...getTodayOpenEvent(1.5, 1, 3.5), // Portões abertos há 1h30, peça em 1h
+      ...getOpenGatesEvent(20, 0, 3.5), // Em 4 dias, às 20h
       isAdult: false,
       sectors: [
         {
@@ -153,7 +151,7 @@ export function buildDemoEvents(now: Date): DemoEvent[] {
       number: '500',
       neighborhood: 'Perdizes',
       city: 'São Paulo, SP',
-      ...getTodayOpenEvent(1, 0.5, 3.5), // Portões abertos há 1h, sessão em 30m
+      ...getOpenGatesEvent(19, 30, 3.5), // Em 4 dias, às 19h30
       isAdult: false,
       sectors: [
         {

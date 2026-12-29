@@ -123,4 +123,4 @@ _Consolida os casos de uso UC25 a UC31:_
 - **UC28**: Atualização contínua do mapa de assentos (consulta periódica) `[Opcional]`
 - **UC29**: Containerização completa com Docker Compose `[Opcional]`
 - **UC30**: Execução da suíte de testes automatizados unitários e de concorrência `[Opcional]`
-- **UC31**: Limite de requisições, renovação diária dos dados e banco em uso `[Opcional]`
+- **UC31**: Limite de requisições, renovação dos dados a cada 3 dias e banco em uso `[Opcional]`

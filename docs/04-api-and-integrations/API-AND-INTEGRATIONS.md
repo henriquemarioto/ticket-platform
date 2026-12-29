@@ -550,3 +550,11 @@ Chamada pelo Vercel Cron com `Authorization: Bearer <CRON_SECRET>`. **Apaga todo
 ```json
 { "success": true, "events": 16, "removedUsers": 12 }
 ```
+
+## 11. Manutenção Diária (`GET /api/cron/keep-alive`)
+
+Usa a mesma autorização. Apaga os contadores de requisições vencidos (UC31 RN12) e não altera outros dados.
+
+```json
+{ "success": true, "removedCounters": 8 }
+```

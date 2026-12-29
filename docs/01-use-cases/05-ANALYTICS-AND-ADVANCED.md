@@ -765,16 +765,17 @@ Funcionalidade: Bateria Completa de Testes Automatizados
   | `gateValidation` | `POST /api/gate/validate` | 120 por minuto |
 
 - **RN02 - Limite Antes do Trabalho Caro**: A verificação é a primeira etapa da rota, antes de comparar senha, chamar API externa ou abrir transação.
-- **RN03 - Privacidade do IP**: O banco guarda só um HMAC do IP, nunca o IP. Os contadores são apagados na limpeza diária.
+- **RN03 - Privacidade do IP**: O banco guarda só um HMAC do IP, nunca o IP. Os contadores vencidos são apagados todos os dias (RN12).
 - **RN04 - Origem do IP**: Usa o primeiro valor de `x-forwarded-for`, que a Vercel sobrescreve e o cliente não consegue forjar. Sem esse cabeçalho não há limite, o que só ocorre fora de um servidor HTTP (testes).
 - **RN05 - Tamanho dos Dados**: Um evento tem no máximo 10 setores, título de até 120 caracteres e descrição de até 5.000.
-- **RN06 - Renovação Diária**: Todo dia, entre 4h e 5h de Brasília, uma tarefa apaga eventos, setores, assentos, reservas, pedidos, ingressos, registros da portaria, contadores e **todas as contas que não sejam as quatro de demonstração**. Em seguida recria os eventos de demonstração com datas novas e devolve nome, papel e senha originais às contas de demonstração.
+- **RN06 - Renovação a Cada 3 Dias**: Nos dias 1, 4, 7 e assim por diante até o 31 de cada mês, entre 4h e 5h de Brasília, uma tarefa apaga eventos, setores, assentos, reservas, pedidos, ingressos, registros da portaria, contadores e **todas as contas que não sejam as quatro de demonstração**. Em seguida recria os eventos de demonstração com datas novas e devolve nome, papel e senha originais às contas de demonstração.
 - **RN07 - Tudo ou Nada**: A renovação ocorre em uma única transação. Se falhar, os dados anteriores permanecem.
 - **RN08 - Endereços Estáveis**: Os eventos de demonstração mantêm o mesmo identificador em toda renovação, para que links compartilhados continuem abrindo.
-- **RN09 - Acesso à Tarefa**: `GET /api/cron/reset-demo` exige `Authorization: Bearer <CRON_SECRET>`. Sem a variável configurada ou com valor diferente, responde `401` e nada é alterado.
-- **RN10 - Aviso ao Visitante**: A tela de cadastro informa que o site é uma demonstração e que as contas são apagadas todos os dias.
+- **RN09 - Acesso às Tarefas**: `GET /api/cron/reset-demo` e `GET /api/cron/keep-alive` exigem `Authorization: Bearer <CRON_SECRET>`. Sem a variável configurada ou com valor diferente, respondem `401` e nada é alterado.
+- **RN10 - Aviso ao Visitante**: A tela de cadastro informa que o site é uma demonstração e que as contas são apagadas a cada 3 dias.
 - **RN11 - Sessão de Conta Apagada**: Uma ação feita com dados que a renovação removeu recebe `409` com o código `DEMO_DATA_RESET` e a orientação de entrar de novo, em vez de `500`.
-- **RN12 - Banco em Uso**: A renovação diária grava no banco, o que conta como atividade no plano gratuito do Supabase. O Supabase não garante que isso evite a pausa.
+- **RN12 - Banco em Uso**: Todo dia, entre 5h e 6h de Brasília, `GET /api/cron/keep-alive` apaga os contadores de requisições vencidos. Essa gravação conta como atividade no plano gratuito do Supabase, que não garante que isso evite a pausa.
+- **RN13 - Portaria Sempre Testável**: Quatro eventos de demonstração ficam com os portões abertos desde a renovação e só começam no quarto dia, para que um visitante possa comprar e validar um ingresso em qualquer momento do ciclo.
 
 ---
 
@@ -794,10 +795,15 @@ Funcionalidade: Proteção do ambiente público de demonstração
     Quando 30 requisições do mesmo IP chegam ao mesmo tempo
     Então exatamente 20 são aceitas
 
-  Cenário: Renovação diária
+  Cenário: Renovação dos dados
     Dado que visitantes criaram contas, eventos e pedidos
     Quando a tarefa roda com o segredo correto
     Então restam só as quatro contas e os eventos de demonstração, com datas futuras e estoque completo
+
+  Cenário: Compra e validação no fim do ciclo
+    Dado que os dados foram renovados há 3 dias
+    Quando um cliente compra um ingresso de um evento com portões abertos
+    Então a portaria consegue validá-lo na hora
 
   Cenário: Chamada sem o segredo
     Quando alguém chama "/api/cron/reset-demo" sem o segredo correto
