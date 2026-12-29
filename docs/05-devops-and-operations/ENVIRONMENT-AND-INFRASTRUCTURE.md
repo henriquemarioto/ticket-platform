@@ -220,13 +220,17 @@ Este documento descreve as etapas de integração contínua (CI) e entrega cont�
 
 ## 1. Fluxo de CI (GitHub Actions)
 
-A cada _Pull Request_ ou _Push_ na branch `main`, a pipeline automatizada executa:
+A cada _Pull Request_ e a cada _Push_ na `main`, `.github/workflows/ci.yml` executa três jobs em paralelo, sem nenhum segredo do projeto:
 
-1. **Linting & Code Quality**: `npm run lint` (ESLint) e `npm run format:check` (Prettier).
-2. **Type Checking**: `npx tsc --noEmit` para garantir tipagem TypeScript estrita sem suppressão não autorizada.
-3. **Geração do Prisma Client**: `npx prisma generate` para compilar os tipos relacionais.
-4. **Testes Unitários & Integração**: `npm run test` (Jest / Vitest) com cobertura dos fluxos de concorrência e HMAC.
-5. **Build de Produção**: `npm run build` para validar o empacotamento do Next.js.
+1. **Lint, tipos e build**: `npm run lint`, `npx next typegen`, `npx tsc --noEmit` e `npm run build`.
+2. **Testes unitários e de integração**: `npm run db:migrate:deploy` e `npm test` contra um PostgreSQL 16 descartável.
+3. **Teste ponta a ponta**: `npm run test:e2e` com Chromium e outro PostgreSQL descartável. Em caso de falha, o relatório do Playwright fica anexado à execução por 7 dias.
+
+O Prisma Client é gerado pelo `postinstall`. O Prettier não é verificado no CI, porque o código existente ainda não segue a formatação dele.
+
+### 1.1 Atualização de Dependências (Dependabot)
+
+`.github/dependabot.yml` procura atualizações do npm e das GitHub Actions uma vez por semana. No npm, versões minor e patch chegam juntas em um só PR; versões major chegam em PRs separados. Todas passam pelo CI, e o merge é manual.
 
 ---
 
