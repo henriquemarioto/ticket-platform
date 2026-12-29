@@ -81,7 +81,7 @@ Traços grossos e arredondados, derivados das letras da marca (arco, "U", "D", g
 
 ## 7. Telas
 
-- **Home**: carrossel de até 5 eventos em destaque, um por vez, com foto grande dentro da moldura `ink` e nome enorme; a base da foto se dissolve no fundo; as formas gráficas mudam de formato e cor a cada evento; controles centralizados na parte de baixo; o bloco `lilac` com setores e preços acompanha o evento visível; programação em lista tipográfica com data, nome, local e preço; busca e categorias logo acima da lista.
+- **Home**: carrossel de até 5 eventos em destaque, um por vez, com foto grande dentro da moldura `ink` e nome enorme; a base da foto se dissolve no fundo; as formas gráficas mudam de formato e cor a cada evento; controles centralizados na parte de baixo; o bloco `lilac` com setores e preços acompanha o evento visível e já aparece no fim da primeira tela, para mostrar que a página continua: a foto cede altura para isso e, no desktop, os controles ficam na mesma linha da data e do botão de compra; programação em lista tipográfica com data, nome, local e preço; busca e categorias logo acima da lista.
 - **Evento**: foto, nome, data e local. No celular, barra fixa com "a partir de" e botão de compra.
 - **Mapa de assentos**: tela cheia no celular, com rolagem até as pontas e resumo fixo na base. Assentos com ao menos 40px.
 - **Checkout**: uma coluna de decisão; total e tempo restante sempre visíveis.

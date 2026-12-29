@@ -55,19 +55,20 @@ interface HomeHeroProps {
   position: number;
 }
 
+/** A altura mínima desconta 12rem da tela: 4rem do cabeçalho e 8rem do bloco lilás, que fica visível embaixo. */
 export function HomeHero({ event, availability, position }: HomeHeroProps) {
   const { name, complement } = splitTitle(event.title);
   const hasPhoto = Boolean(event.bannerUrl);
   const longestWord = Math.max(...name.split(/\s+/).map((word) => word.length));
 
   return (
-    <section data-surface="ink" className="relative row-span-2 overflow-clip bg-ink pb-[calc(2rem+var(--controls-height))] text-paper">
+    <section data-surface="ink" className="relative row-span-2 flex min-h-[clamp(26rem,calc(100svh-12rem),56rem)] flex-col overflow-clip bg-ink pb-[calc(1rem+var(--controls-height))] text-paper lg:pb-8">
       <BackgroundIcons surface="ink" anchor="bottom" />
       <div
-        className={cn("page-shell hero-poster @container relative", posterSize(name), !hasPhoto && "hero-poster-contained")}
+        className={cn("page-shell hero-poster @container relative flex flex-1 flex-col", posterSize(name), !hasPhoto && "hero-poster-contained")}
         style={{ "--longest-word": longestWord } as React.CSSProperties}
       >
-        <div className="relative h-[clamp(24rem,64svh,42rem)]">
+        <div className="relative min-h-52 flex-1">
           <div className={cn(
               "tilt-plane absolute inset-0 overflow-clip rounded-block bg-ink-raised [--tilt-angle:4deg] [--tilt-perspective:1600px]",
               hasPhoto && "photo-fade"
@@ -110,14 +111,14 @@ export function HomeHero({ event, availability, position }: HomeHeroProps) {
             {complement && <span className="sr-only">: {complement}</span>}
           </h2>
         </div>
-        <div className="hero-details flex flex-col gap-6 px-3 md:flex-row md:items-end md:justify-between md:px-8 lg:px-12">
+        <div className="hero-details flex flex-col gap-4 md:gap-6 px-3 md:flex-row md:items-end md:justify-between md:px-8 lg:px-12">
           <div>
             {complement && (
               <p aria-hidden="true" className="display display-section mb-4 text-lilac">
                 {complement}
               </p>
             )}
-            <p className="text-lg leading-snug">
+            <p className="text-lg leading-snug lg:max-w-80 xl:max-w-md">
               <strong className="block tabular-nums">{formatEventMoment(event.eventDate)}</strong>
               {event.locationName}, {event.city}
               {event.isAdult && " · 18 anos"}

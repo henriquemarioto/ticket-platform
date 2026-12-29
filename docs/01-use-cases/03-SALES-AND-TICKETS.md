@@ -106,6 +106,7 @@ sequenceDiagram
   - **Avanço automático**: troca de evento a cada 5 segundos. Clique, arraste, rolagem lateral ou teclado no carrossel reiniciam essa contagem; passar o mouse não. Fica parado enquanto o mouse está sobre um link do slide, para a troca não acontecer na hora do clique, enquanto o foco do teclado está em um slide, com a aba oculta ou com o carrossel fora da tela.
   - **Pausa explícita**: um botão pausa e retoma o avanço (WCAG 2.2.2); pausado por ele, só volta por ele. Com `prefers-reduced-motion`, começa pausado.
   - **Visual**: a base da foto se dissolve até ficar transparente, e as formas gráficas mudam de formato e cor a cada evento.
+  - **Continuidade da página**: ao abrir a home, o topo do bloco de setores e preços já aparece no fim da tela, no celular e no desktop, para deixar claro que há conteúdo abaixo.
   - **Um único destaque**: os controles não aparecem.
   - **Acessibilidade**: a posição ("2 de 5") é visível e anunciada nas trocas manuais, não nas automáticas; slides fora da tela não recebem foco.
 
