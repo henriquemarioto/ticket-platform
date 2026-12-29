@@ -493,7 +493,7 @@ flowchart TD
 - **RN02 - Identidade pela Sessão**: Páginas e endpoints identificam o usuário somente por `getSession()`. Cabeçalhos `x-user-*` recebidos são descartados e nunca são lidos (ADR 0011).
 - **RN04 - Retorno Seguro**: `returnUrl` só é aceito quando aponta para um caminho interno da aplicação; qualquer outro valor leva à página inicial do papel.
 - **RN05 - E-mail Normalizado**: E-mails são gravados e consultados em minúsculas, sem espaços nas pontas.
-- **RN03 - Isolamento Estrito da Portaria**: O papel `GATEKEEPER` é estritamente operacional e não possui acesso a fluxos de compra, vitrine de eventos ou criação de eventos. Tentativas de acessar `/`, `/events`, `/events/*`, `/checkout` ou `/my-tickets` redirecionam imediatamente para `/gatekeeper`.
+- **RN03 - Isolamento Estrito da Portaria**: O papel `GATEKEEPER` é estritamente operacional e não possui acesso a fluxos de compra, vitrine de eventos ou criação de eventos. Tentativas de acessar `/`, `/events`, `/events/*`, `/checkout` ou `/my-tickets` redirecionam imediatamente para `/gatekeeper`. O rodapé segue a mesma regra: cada perfil só vê links que pode abrir, e a portaria vê apenas o próprio painel.
 
 ---
 

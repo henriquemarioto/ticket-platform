@@ -10,9 +10,10 @@ interface FooterLink {
   prefetch?: false;
 }
 
-const COLUMNS: { title: string; links: FooterLink[] }[] = [
+const COLUMNS: { title: string; links: FooterLink[]; hiddenFor?: string }[] = [
   {
     title: "Programação",
+    hiddenFor: "GATEKEEPER",
     links: [
       { href: "/events?category=SHOW", label: "Shows" },
       { href: "/events?category=FESTIVAL", label: "Festivais" },
@@ -23,7 +24,7 @@ const COLUMNS: { title: string; links: FooterLink[] }[] = [
   {
     title: "Sua conta",
     links: [
-      { href: "/my-tickets", label: "Meus ingressos", prefetch: false },
+      { href: "/my-tickets", label: "Meus ingressos", role: "CUSTOMER", prefetch: false },
       { href: "/login", label: "Entrar", guestOnly: true },
       { href: "/register", label: "Criar conta", guestOnly: true },
     ],
@@ -38,7 +39,7 @@ const COLUMNS: { title: string; links: FooterLink[] }[] = [
 ];
 
 export function Footer({ role }: { role?: string }) {
-  const columns = COLUMNS.map((column) => ({
+  const columns = COLUMNS.filter(({ hiddenFor }) => !role || hiddenFor !== role).map((column) => ({
     ...column,
     links: column.links.filter((link) => !role || (!link.guestOnly && (!link.role || link.role === role))),
   })).filter((column) => column.links.length > 0);
@@ -47,7 +48,7 @@ export function Footer({ role }: { role?: string }) {
     <footer data-surface="ink" className="mt-auto bg-ink text-paper">
       <div className="page-shell">
         <div className="grid grid-cols-2 gap-x-6 gap-y-10 py-12 md:auto-cols-fr md:grid-flow-col md:grid-cols-[1.4fr] md:py-16">
-          <BrandLogo size="md" className="max-md:col-span-2" />
+          <BrandLogo size="lg" className="max-md:col-span-2" />
           {columns.map(({ title, links }) => (
             <nav key={title} aria-label={title}>
               <p className="label-caps text-muted-ink">{title}</p>

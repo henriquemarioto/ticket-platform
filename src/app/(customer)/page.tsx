@@ -1,13 +1,19 @@
+import Link from "next/link";
 import { listPublicEvents } from "@/services/event.service";
+import { getSession } from "@/lib/auth";
+import { EVENT_CATEGORIES_OPTIONS, getEventCategoryPluralLabel } from "@/lib/constants/event-categories";
 import { formatCurrency } from "@/lib/utils/currency";
 import { getEventDateParts } from "@/lib/utils/date-formatters";
 import { GraphicShape } from "@/components/ui/graphic-shape";
 import { Reveal } from "@/components/ui/reveal";
+import { CategoryPhotos } from "@/components/modules/home/category-photos";
 import { EventFinder } from "@/components/modules/home/event-finder";
+import { Faq } from "@/components/modules/home/faq";
 import { FeaturedCarousel } from "@/components/modules/home/featured-carousel";
 import { HomeClosing } from "@/components/modules/home/home-closing";
 import { HomeHero } from "@/components/modules/home/home-hero";
 import { ProgramList, type ProgramItem } from "@/components/modules/home/program-list";
+import { TicketMarquee } from "@/components/modules/home/ticket-marquee";
 import { TicketStrip } from "@/components/modules/home/ticket-strip";
 import { pickFeatured } from "@/components/modules/home/featured";
 import { getAvailability, splitTitle } from "@/components/modules/home/format";
@@ -16,6 +22,7 @@ import { BackgroundIcons } from "@/components/ui/background-icons";
 type HomeEvent = Awaited<ReturnType<typeof listPublicEvents>>[number];
 
 const PROGRAM_SIZE = 8;
+const MIN_CATEGORIES = 2;
 
 function getPriceLabel({ sectors, minPrice }: HomeEvent) {
   const availability = getAvailability(sectors);
@@ -37,11 +44,21 @@ function toProgramItem(event: HomeEvent): ProgramItem {
   };
 }
 
+function getCategories(events: HomeEvent[]) {
+  return EVENT_CATEGORIES_OPTIONS.flatMap(({ value }) => {
+    const categoryEvents = events.filter(({ category }) => category === value);
+    const photoUrl = categoryEvents.findLast(({ bannerUrl }) => bannerUrl)?.bannerUrl;
+    if (!photoUrl) return [];
+    return [{ value, label: getEventCategoryPluralLabel(value), count: categoryEvents.length, photoUrl }];
+  });
+}
+
 export default async function HomePage() {
-  const events = await listPublicEvents({});
+  const [events, session] = await Promise.all([listPublicEvents({}), getSession()]);
 
   if (events.length === 0) return <EmptyAgenda />;
 
+  const categories = getCategories(events);
   const slides = pickFeatured(events).map((event, position) => ({
     id: event.id,
     title: event.title,
@@ -56,21 +73,28 @@ export default async function HomePage() {
   return (
     <>
       <FeaturedCarousel slides={slides} />
-      <div className="relative overflow-clip">
-        <BackgroundIcons surface="paper" />
-        <section aria-labelledby="programacao" className="page-shell relative py-16 lg:py-28">
-          <Reveal>
-            <h2 id="programacao" className="display-page">
-              Programação
-            </h2>
-          </Reveal>
-          <div className="mb-10 mt-6">
-            <EventFinder />
-          </div>
-          <ProgramList items={events.slice(0, PROGRAM_SIZE).map(toProgramItem)} />
-        </section>
-      </div>
-      <HomeClosing eventCount={events.length} />
+      <section aria-labelledby="programacao" className="page-shell py-16 lg:py-28">
+        <Reveal>
+          <h2 id="programacao" className="display-page">
+            Programação
+          </h2>
+        </Reveal>
+        <div className="mb-10 mt-6">
+          <EventFinder />
+        </div>
+        <ProgramList items={events.slice(0, PROGRAM_SIZE).map(toProgramItem)} />
+        <Link
+          href="/events"
+          className="display mt-8 inline-flex min-h-11 items-center gap-2 text-2xl underline-offset-4 hover:underline"
+        >
+          <span aria-hidden="true">+</span>
+          {events.length === 1 ? "Ver 1 evento" : `Ver todos os ${events.length} eventos`}
+        </Link>
+      </section>
+      {categories.length >= MIN_CATEGORIES && <CategoryPhotos categories={categories} />}
+      <TicketMarquee />
+      <Faq />
+      <HomeClosing role={session?.role} />
     </>
   );
 }

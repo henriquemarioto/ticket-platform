@@ -48,7 +48,7 @@ export function SectorItem({ sector, eventId, currentUserRole, isOnSale }: Secto
           {isSoldOut && <Badge className="bg-ink text-paper">Esgotado</Badge>}
           {canOpen && (
             <Button
-              variant={isSoldOut || (isExpanded && !isNumbered) ? "outline" : "secondary"}
+              variant={isSoldOut || (isExpanded && !isNumbered) ? "outline" : "primary"}
               aria-expanded={isNumbered ? undefined : isExpanded}
               aria-haspopup={isNumbered ? "dialog" : undefined}
               onClick={handleToggleSelect}

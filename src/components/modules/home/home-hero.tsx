@@ -70,7 +70,7 @@ export function HomeHero({ event, availability, position }: HomeHeroProps) {
       >
         <div className="relative min-h-52 flex-1">
           <div className={cn(
-              "tilt-plane absolute inset-0 overflow-clip rounded-block bg-ink-raised [--tilt-angle:4deg] [--tilt-perspective:1600px]",
+              "tilt-plane absolute inset-0 overflow-clip rounded-block bg-ink-raised [--tilt-angle:4deg] [--tilt-zoom:0.02] [--tilt-perspective:1600px]",
               hasPhoto && "photo-fade"
             )}>
             <EventPhoto
