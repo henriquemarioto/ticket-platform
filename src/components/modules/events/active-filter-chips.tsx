@@ -44,7 +44,7 @@ export function ActiveFilterChips() {
             <button
               type="button"
               onClick={() => removeFilters([key])}
-              className="inline-flex min-h-11 items-center gap-2 rounded-full bg-paper-dim px-4 text-sm font-bold tabular-nums transition-colors duration-150 hover:bg-line"
+              className="inline-flex min-h-11 items-center gap-2 rounded-full bg-paper px-4 text-sm font-bold tabular-nums transition-colors duration-150 hover:bg-line"
             >
               <span className="sr-only">Remover filtro: </span>
               {label}

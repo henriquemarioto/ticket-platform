@@ -1,6 +1,8 @@
 import { getSession } from "@/lib/auth";
 import { listCustomerTickets } from "@/services/ticket.service";
 import { redirect } from "next/navigation";
+import { BackgroundIcons } from "@/components/ui/background-icons";
+import { GraphicShape } from "@/components/ui/graphic-shape";
 import { TicketTabs } from "./_components/ticket-tabs";
 
 export const metadata = {
@@ -19,9 +21,12 @@ export default async function MyTicketsPage() {
 
   return (
     <>
-      <header className="bg-ink text-paper">
-        <div className="page-shell py-12 lg:py-20">
-          <h1 className="display-page">Meus ingressos</h1>
+      <header data-surface="ink" className="relative overflow-clip bg-ink text-paper">
+        <BackgroundIcons surface="ink" />
+        <GraphicShape shape="d" tone="cobalt" className="right-[3%] top-0 w-32 rotate-90 max-md:hidden lg:w-48" />
+        <GraphicShape shape="hook" tone="cobalt" className="-right-3 top-3 w-14 md:hidden" />
+        <div className="page-shell relative pb-12 pt-20 lg:pb-16 lg:pt-28">
+          <h1 className="text-[clamp(3.5rem,10vw,8.5rem)] leading-[0.9]">Meus ingressos</h1>
           <p className="mt-4 max-w-md text-lg">Abra o QR code e mostre na portaria do evento.</p>
         </div>
       </header>

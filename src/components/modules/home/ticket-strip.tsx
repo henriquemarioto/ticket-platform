@@ -30,7 +30,6 @@ export function TicketStrip({ eventId, eventTitle, sectors }: TicketStripProps) 
 
   return (
     <section aria-labelledby={headingId} className="relative overflow-clip">
-      <BackgroundIcons surface="paper" anchor="bottom" />
       <div aria-hidden="true" className="absolute inset-x-0 top-0 h-24 overflow-clip bg-ink">
         <BackgroundIcons surface="ink" />
       </div>
@@ -42,25 +41,27 @@ export function TicketStrip({ eventId, eventTitle, sectors }: TicketStripProps) 
         {visibleSectors.length > 0 && (
           <ul className="mt-4 flex flex-col divide-y divide-ink px-6 md:mt-8 md:flex-row md:divide-x md:divide-y-0 md:px-4">
             {visibleSectors.map((sector) => (
-              <li key={sector.id} className="flex flex-1 items-center justify-between gap-4 py-5 md:flex-col md:items-start md:px-6 md:py-1">
-                <div>
-                  <h4 className="display text-2xl leading-none lg:text-[1.75rem] lg:leading-none">{sector.name}</h4>
-                  <p className="mt-2 text-lg font-bold tabular-nums leading-snug">{formatCurrency(sector.price)}</p>
-                  <p className="text-sm">
-                    {sector.type === "NUMBERED_SEATS" ? "Lugar marcado" : "Sem lugar marcado"}
-                  </p>
+              <li key={sector.id} className="@container flex-1 py-5 md:px-6 md:py-1">
+                <div className="flex h-full flex-col items-start justify-between gap-4 @min-[17rem]:flex-row @min-[17rem]:items-end">
+                  <div className="min-w-0 wrap-break-word">
+                    <h4 className="display text-2xl leading-none xl:text-[1.75rem] xl:leading-none">{sector.name}</h4>
+                    <p className="mt-2 text-lg font-bold tabular-nums leading-snug">{formatCurrency(sector.price)}</p>
+                    <p className="text-sm">
+                      {sector.type === "NUMBERED_SEATS" ? "Lugar marcado" : "Sem lugar marcado"}
+                    </p>
+                  </div>
+                  {!isSoldOut(sector) ? (
+                    <Link
+                      href={`/events/${eventId}`}
+                      aria-label={`Comprar ${sector.name}`}
+                      className={buttonClasses({ className: "shrink-0" })}
+                    >
+                      Comprar
+                    </Link>
+                  ) : (
+                    <span className="flex min-h-11 items-center font-bold uppercase">Esgotado</span>
+                  )}
                 </div>
-                {!isSoldOut(sector) ? (
-                  <Link
-                    href={`/events/${eventId}`}
-                    aria-label={`Comprar ${sector.name}`}
-                    className={buttonClasses({ variant: "secondary" })}
-                  >
-                    Comprar
-                  </Link>
-                ) : (
-                  <span className="flex min-h-11 items-center font-bold uppercase">Esgotado</span>
-                )}
               </li>
             ))}
           </ul>

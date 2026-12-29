@@ -93,6 +93,7 @@ sequenceDiagram
 - **RN03 - Vínculo Obrigatório de Portaria ao Evento**: O operador de portaria só tem acesso e só pode validar eventos aos quais foi explicitamente vinculado (`EventGatekeeper`).
 - **RN04 - Desbloqueio Automático por Horário de Entrada**: O botão de seleção de evento habilita automaticamente no momento exato de `entryStartTime`. A interface calcula a diferença com base no `serverTime` retornado pela API para não depender exclusivamente do relógio do cliente, mantendo um tick a cada 10s para reavaliar a condição.
 - **RN05 - Bloqueio de Eventos Encerrados**: Eventos cujo horário de término já passou não podem ser selecionados para validação. Caso o evento não possua `endDate` definido, o término é considerado como **6 horas após a data de início** (`eventDate + 6h`).
+- **RN06 - Ordem da Lista de Eventos**: Primeiro os eventos com portaria liberada, depois os que ainda vão abrir, ambos do mais próximo ao mais distante, e por último os encerrados, do mais recente ao mais antigo.
 
 ---
 

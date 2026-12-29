@@ -12,6 +12,9 @@
   --color-lime: #d6fb83;
   --color-lime-hover: #c4ee66;
   --color-cobalt: #4b61f6;
+  --color-forest: #0a3b24;
+  --color-sky: #d0eefb;
+  --color-coral: #f0968c;
   --color-smoke: #444444;
   --color-muted: #5c5c5c;
   --color-muted-ink: #b5b5b5;
@@ -35,8 +38,13 @@
     scroll-padding-top: 5rem;
   }
 
-  [data-surface="ink"] {
+  [data-surface="ink"],
+  [data-surface="forest"] {
     --focus-color: var(--color-lime);
+  }
+
+  [data-surface="cobalt"] {
+    --focus-color: var(--color-paper);
   }
 
   [data-surface="lilac"] {
@@ -141,6 +149,18 @@
   }
 }
 
+/* Acompanha a altura do texto: o trecho escrito fica sempre sobre 75% de ink ou mais. */
+@utility poster-scrim {
+  margin-top: -4rem;
+  padding-top: 5rem;
+  background: linear-gradient(
+    to bottom,
+    transparent,
+    color-mix(in srgb, var(--color-ink) 75%, transparent) 5rem,
+    color-mix(in srgb, var(--color-ink) 90%, transparent)
+  );
+}
+
 @utility photo-fade {
   mask-image: linear-gradient(to bottom, black 65%, transparent);
 }
@@ -193,7 +213,8 @@
   @media (hover: hover) and (prefers-reduced-motion: no-preference) {
     transform: perspective(var(--tilt-perspective, 900px))
       rotateX(calc(var(--tilt-y, 0) * var(--tilt-angle, 8deg) * -1))
-      rotateY(calc(var(--tilt-x, 0) * var(--tilt-angle, 8deg)));
+      rotateY(calc(var(--tilt-x, 0) * var(--tilt-angle, 8deg)))
+      scale(calc(1 + var(--tilt-depth, 0) * var(--tilt-zoom, 0.04)));
     transform-style: preserve-3d;
   }
 }
@@ -239,6 +260,25 @@
 
   to {
     translate: 0 25%;
+  }
+}
+
+@utility marquee-scroll {
+  @media (prefers-reduced-motion: no-preference) {
+    @supports (animation-timeline: view()) {
+      animation: marquee-scroll linear both;
+      animation-timeline: view();
+    }
+  }
+}
+
+@keyframes marquee-scroll {
+  from {
+    translate: 0 0;
+  }
+
+  to {
+    translate: -25% 0;
   }
 }
 

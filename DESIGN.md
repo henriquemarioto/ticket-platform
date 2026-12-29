@@ -22,6 +22,9 @@ A interface é um cartaz, não um painel. A foto e o nome do evento fazem o trab
 | `lilac` | `#CB87FF` | Bloco de destaque, formas gráficas, título grande sobre `ink` |
 | `lime` | `#D6FB83` | Somente a ação principal |
 | `cobalt` | `#4B61F6` | Formas gráficas, foco, assento selecionado |
+| `forest` | `#0A3B24` | Fundo da faixa de categorias da home |
+| `sky` | `#D0EEFB` | Atalhos em forma de feijão sobre `lilac` |
+| `coral` | `#F0968C` | Feijão vazado do letreiro sobre `cobalt` |
 | `smoke` | `#444444` | Forma gráfica discreta sobre `ink` |
 | `muted` | `#5C5C5C` | Texto secundário sobre claro |
 | `muted-ink` | `#B5B5B5` | Texto secundário sobre `ink` |
@@ -31,7 +34,8 @@ A interface é um cartaz, não um painel. A foto e o nome do evento fazem o trab
 | `danger` | `#C8102E` | Inválido, erro, ação destrutiva |
 
 Regras:
-- `lime` aparece uma vez por contexto, sempre com texto `ink`. Não é cor de texto, borda nem fundo de seção.
+- `lime` é a cor de comprar e da ação principal, sempre com texto `ink`. Aparece uma vez por contexto; nos blocos `lilac` de setores (home e evento), cada setor é um contexto. Não é cor de texto, borda nem fundo de seção.
+- `forest`, `sky` e `coral` existem só na home, cada um no seu bloco. Texto sobre `forest` e `cobalt` é `paper`; sobre `sky`, `ink`.
 - `lilac` sobre branco tem contraste 2,5: proibido para texto informativo. Sobre `ink` (7,3) pode.
 - Texto sobre `lilac` é sempre `ink`.
 - Status nunca depende só da cor: há sempre texto ou ícone.
@@ -47,6 +51,7 @@ Regras:
 | Papel | Tamanho |
 | :--- | :--- |
 | Hero | `clamp(3rem, 9vw, 8rem)` |
+| Título do catálogo | `clamp(4rem, 14vw, 11rem)` |
 | Título de página | `clamp(2.25rem, 5vw, 4rem)` |
 | Título de seção | `clamp(1.75rem, 3.5vw, 2.75rem)` |
 | Nome em lista | `clamp(1.5rem, 4vw, 3rem)` |
@@ -65,10 +70,12 @@ Regras:
 Traços grossos e arredondados, derivados das letras da marca (arco, "U", "D", gancho), em `lilac`, `cobalt` ou `smoke`.
 
 - Sempre cortadas pela borda da página ou da foto; nunca inteiras e soltas.
-- No máximo três por tela, só em telas de vitrine e autenticação. Nunca sobre texto, preço ou formulário.
+- No máximo três por tela, só em telas de vitrine e autenticação e no topo de Meus ingressos. Nunca sobre texto, preço ou formulário.
 - São decorativas: `aria-hidden` e sem eventos de ponteiro. Não podem gerar rolagem horizontal.
 
-**Marca d'água de fundo**: na home, no catálogo, no login e no cadastro, quatro ícones de traço (ingresso, microfone, claquete e máscaras de teatro) se repetem em fileiras alternadas atrás de todo o conteúdo, com 5% de opacidade: `paper` sobre `ink`, `ink` sobre `paper`. Os ícones não se movem; só se acendem perto do mouse (seção 8). Não conta no limite de três formas e não aparece dentro de blocos `lilac`, fotos, botões nem caixas de formulário.
+**Feijão**: dois círculos unidos por uma cintura, derivado do gancho. Cheio em `sky`, é o fundo dos atalhos do fechamento da home; vazado em `coral`, separa as frases do letreiro. É a única forma que pode ficar inteira e receber texto, e não conta no limite de três.
+
+**Marca d'água de fundo**: na home, no catálogo, em Meus ingressos, no login e no cadastro, quatro ícones de traço (ingresso, microfone, claquete e máscaras de teatro) se repetem em fileiras alternadas atrás do conteúdo, só em seções de fundo colorido: `ink` (topo da home, do catálogo e de Meus ingressos, login e cadastro), a faixa `forest` e o fechamento `lilac` da home. Opacidade de 5%: `paper` sobre `ink` e `forest`, `ink` sobre `lilac`. Fundo `paper` fica sempre limpo. Os ícones não se movem; só se acendem perto do mouse (seção 8). Não conta no limite de três formas e não aparece nos blocos `lilac` de setores e de filtros, no letreiro, em fotos, botões nem caixas de formulário.
 
 ## 6. Componentes
 
@@ -81,24 +88,31 @@ Traços grossos e arredondados, derivados das letras da marca (arco, "U", "D", g
 
 ## 7. Telas
 
-- **Home**: carrossel de até 5 eventos em destaque, um por vez, com foto grande dentro da moldura `ink` e nome enorme; a base da foto se dissolve no fundo; as formas gráficas mudam de formato e cor a cada evento; controles centralizados na parte de baixo; o bloco `lilac` com setores e preços acompanha o evento visível; programação em lista tipográfica com data, nome, local e preço; busca e categorias logo acima da lista.
-- **Evento**: foto, nome, data e local. No celular, barra fixa com "a partir de" e botão de compra.
+- **Home**: carrossel de até 5 eventos em destaque, um por vez, com foto grande dentro da moldura `ink` e nome enorme; a base da foto se dissolve no fundo; as formas gráficas mudam de formato e cor a cada evento; controles centralizados na parte de baixo; o bloco `lilac` com setores e preços acompanha o evento visível e já aparece no fim da primeira tela, para mostrar que a página continua: a foto cede altura para isso e, no desktop, os controles ficam na mesma linha da data e do botão de compra; programação em lista tipográfica com data, nome, local e preço; busca e categorias logo acima da lista. Depois da programação, nesta ordem:
+  - **Categorias** (`forest`, cantos de cima arredondados): a frase "Sinta o clima" enorme e apagada, decorativa, e por cima dela uma foto por categoria, inclinadas alternadamente até 4° e sangrando nas laterais da página; nome da categoria em display e total de eventos abaixo da foto. No celular, as fotos rolam de lado com encaixe.
+  - **Letreiro** (`cobalt`): uma linha em display, "Garanta seu ingresso", repetida e separada por feijões `coral`, que leva ao catálogo.
+  - **Dúvidas frequentes** (`paper`): coluna central estreita, perguntas separadas por linha `ink` com sinal de mais `cobalt` que vira menos ao abrir.
+  - **Fechamento** (`lilac`, cantos de cima arredondados): atalhos em feijões `sky` com o nome em display.
+- **Catálogo**: título enorme que acompanha a categoria escolhida ("Shows", "Cinema"); busca, filtros e categorias em um bloco `lilac` que atravessa a fronteira entre `ink` e `paper`; eventos agrupados por mês, com o nome do mês em display. Cada evento é um cartaz: a foto ocupa o card inteiro, com data em um bloco `lilac` no canto e nome, local e preço sobre a base escurecida. Os cartazes têm tamanhos diferentes e fecham a grade do mês sem buracos.
+- **Evento**: botões de compra em `lime`; foto, nome, data e local. No celular, barra fixa com "a partir de" e botão de compra.
 - **Mapa de assentos**: tela cheia no celular, com rolagem até as pontas e resumo fixo na base. Assentos com ao menos 40px.
 - **Checkout**: uma coluna de decisão; total e tempo restante sempre visíveis.
+- **Meus ingressos**: topo `ink` como o do catálogo, com título enorme (duas linhas no celular), marca d'água e uma forma `cobalt`; ingressos em blocos `lilac` com foto.
 - **Ingresso**: QR grande sobre branco, nome em display, bloco `lilac`.
 - **Organizador**: sóbrio, `paper`, sem formas gráficas. Tabela vira lista no celular.
 - **Portaria**: `ink`, controles grandes; o resultado ocupa a tela inteira na cor do status, com a palavra em display.
 
 ## 8. Movimento
 
-Curto e com função (150-250ms, `ease-out`) em controles e estados. Nas telas de vitrine (home e catálogo) há também quatro movimentos com mais presença:
+Curto e com função (150-250ms, `ease-out`) em controles e estados. Nas telas de vitrine (home e catálogo) há também cinco movimentos com mais presença:
 
-- **Inclinação 3D**: o card do catálogo e a foto ao lado da programação da home inclinam até 8° na direção do mouse. No card, foto, selos e nome ficam em profundidades diferentes. Na foto do carrossel da home, que é grande, a inclinação vai até 4° e reage ao mouse em toda a área `ink` do carrossel, inclusive margens e controles, e as formas e o nome se deslocam poucos pixels em sentidos diferentes, sem inclinar. Só com mouse; no toque tudo fica parado. Sem sombra: a profundidade vem da perspectiva.
+- **Inclinação 3D**: o card do catálogo e a foto ao lado da programação da home inclinam até 8° na direção do mouse (4° nos cartazes maiores do catálogo). No card, foto, selos e nome ficam em profundidades diferentes. Na foto do carrossel da home, que é grande, a inclinação vai até 4° e reage ao mouse em toda a área `ink` do carrossel, inclusive margens e controles, e as formas e o nome se deslocam poucos pixels em sentidos diferentes, sem inclinar. Junto com a inclinação, o elemento cresce de leve para se destacar: 4% nos cartazes comuns e na foto da programação, 2% nos cartazes maiores e na foto do carrossel, sem encostar nos vizinhos. Só com mouse; no toque tudo fica parado. Sem sombra: a profundidade vem da perspectiva.
 - **Entrada ao rolar**: cards, itens da programação e títulos de seção sobem até 32px e aparecem em 500ms, uma única vez, ao entrar na tela por baixo. O que já está visível no carregamento não anima, e o conteúdo nunca depende da animação para aparecer.
-- **Formas gráficas**: no fechamento da home, deslizam ligadas à rolagem. Onde o navegador não suporta, ficam paradas.
-- **Marca d'água** (também no login e no cadastro): os ícones a até 180px do mouse se destacam, com borda suave: ficam mais claros sobre `ink` e mais escuros sobre `paper`, sem tirar o contraste mínimo do texto. O destaque some em 200ms quando ele sai da página. Só com mouse; no toque a marca fica uniforme.
+- **Letreiro**: desliza na horizontal ligado à rolagem; parado se a pessoa não rola, por isso dispensa botão de pausa.
+- **Formas gráficas**: nas dúvidas frequentes da home, deslizam ligadas à rolagem. Onde o navegador não suporta, ficam paradas.
+- **Marca d'água** (também em Meus ingressos, no login e no cadastro): os ícones a até 180px do mouse se destacam, com borda suave: ficam mais claros sobre `ink` e `forest` e mais escuros sobre `lilac`, sem tirar o contraste mínimo do texto. O destaque some em 200ms quando ele sai da página. Só com mouse; no toque a marca fica uniforme.
 
-Nada entra em cena sozinho repetidamente, exceto o carrossel da home, que avança a cada 5s, inclusive com o mouse em movimento sobre ele, espera quando a pessoa clica, arrasta ou usa o teclado e tem botão de pausar. Checkout, mapa de assentos, organizador e portaria ficam só com o movimento curto. `prefers-reduced-motion` desliga inclinação, entrada, deslizamento e o destaque da marca d'água.
+Nada entra em cena sozinho repetidamente, exceto o carrossel da home, que avança a cada 5s, inclusive com o mouse em movimento sobre ele, espera quando a pessoa clica, arrasta ou usa o teclado e tem botão de pausar. Checkout, mapa de assentos, organizador e portaria ficam só com o movimento curto. `prefers-reduced-motion` desliga inclinação pelo mouse, entrada, deslizamento, letreiro e o destaque da marca d'água.
 
 ## 9. Texto da interface
 

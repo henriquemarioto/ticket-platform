@@ -73,7 +73,11 @@ sequenceDiagram
    - **Carrossel de Destaques**: Até 5 eventos, um por vez, cada um com foto, nome, data, local e botão de compra. O bloco de setores e preços pertence ao slide e acompanha o evento visível (RN06).
    - **Barra de Busca Rápida e Categorias**: Campo de texto por nome, cidade ou local e atalhos de categoria, ambos levando ao catálogo (`/events`) já filtrado.
    - **Programação**: Lista cronológica dos próximos 8 eventos, incluindo os que estão no carrossel, com data, nome, local e preço inicial.
-   - **Fechamento**: Total de eventos na agenda e botão "Ver todos os eventos" para `/events`.
+   - **Todos os eventos**: Ao fim da programação, link "Ver todos os eventos" com o total da agenda, para `/events`.
+   - **Categorias em Fotos**: Uma foto por categoria com evento na agenda, com o total de eventos, levando ao catálogo filtrado (RN07).
+   - **Letreiro**: Chamada "Garanta seu ingresso" para `/events`.
+   - **Dúvidas Frequentes**: Perguntas sobre recebimento, reserva, limite, compartilhamento, cancelamento e o caráter de demonstração do site (RN08).
+   - **Fechamento**: Atalhos conforme o perfil. Visitante: Eventos, Meus ingressos e Criar conta. Cliente: Eventos e Meus ingressos. Organizador: Eventos, Meus eventos e Resultados. A Portaria não vê a home: é levada direto ao próprio painel.
 4. O visitante pode clicar em "Ver todos os eventos" e ser redirecionado para a página de catálogo completo em `/events`, que apresenta todos os eventos combinados com paginação (ou grade livre) e filtros ativos no cabeçalho (`CategoryPills`).
 5. A aplicação navega fluidamente para a página de detalhes do evento selecionado (`/events/:id`) quando um card de evento individual é clicado.
 
@@ -106,8 +110,12 @@ sequenceDiagram
   - **Avanço automático**: troca de evento a cada 5 segundos. Clique, arraste, rolagem lateral ou teclado no carrossel reiniciam essa contagem; passar o mouse não. Fica parado enquanto o mouse está sobre um link do slide, para a troca não acontecer na hora do clique, enquanto o foco do teclado está em um slide, com a aba oculta ou com o carrossel fora da tela.
   - **Pausa explícita**: um botão pausa e retoma o avanço (WCAG 2.2.2); pausado por ele, só volta por ele. Com `prefers-reduced-motion`, começa pausado.
   - **Visual**: a base da foto se dissolve até ficar transparente, e as formas gráficas mudam de formato e cor a cada evento.
+  - **Continuidade da página**: ao abrir a home, o topo do bloco de setores e preços já aparece no fim da tela, no celular e no desktop, para deixar claro que há conteúdo abaixo.
   - **Um único destaque**: os controles não aparecem.
   - **Acessibilidade**: a posição ("2 de 5") é visível e anunciada nas trocas manuais, não nas automáticas; slides fora da tela não recebem foco.
+- **RN07 - Categorias em Fotos**: Só aparecem categorias com ao menos um evento com imagem. A foto é a do evento mais distante da categoria, para não repetir as do carrossel. Com menos de duas categorias, a seção não é exibida.
+- **RN08 - Dúvidas Frequentes**: As respostas repetem regras já existentes (retenção de 10 minutos, limite de 6 ingressos, link público, cancelamento até o início do evento, UC31). Mudou a regra, muda a resposta.
+- **RN09 - Catálogo por Mês**: Em `/events`, os resultados aparecem agrupados pelo mês da realização no horário de Brasília, em ordem cronológica, com o total de cada mês. O ano aparece só quando não é o corrente. Evento sem ingresso disponível mostra "Esgotado" no lugar do preço, e sem setores, "Ingressos em breve".
 
 ---
 

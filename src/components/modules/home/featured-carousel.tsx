@@ -204,23 +204,23 @@ export function FeaturedCarousel({ slides }: { slides: FeaturedSlide[] }) {
       onWheel={handleWheel}
       className={cn(
         "grid grid-cols-[minmax(0,1fr)] grid-rows-[1fr_auto_auto]",
-        // O hero passa por baixo dos controles e precisa reservar a altura da faixa.
+        // Abaixo de lg o hero reserva a altura da faixa; em lg os controles ficam na linha da data e do botão.
         hasControls
-          ? "[--controls-height:4.75rem] lg:[--controls-height:5.25rem]"
-          : "[--controls-height:2rem] lg:[--controls-height:2.5rem]"
+          ? "[--controls-height:4rem]"
+          : "[--controls-height:1rem]"
       )}
     >
       <h1 id="destaques" className="sr-only">
         Eventos em destaque
       </h1>
-      <div ref={bandRef} data-surface="ink" className="relative z-10 col-start-1 row-start-2 pb-8 text-paper lg:pb-10">
+      <div ref={bandRef} data-surface="ink" className="pointer-events-none relative z-10 col-start-1 row-start-2 pb-5 text-paper lg:pb-8">
         {hasControls && (
           <div
             ref={controlsRef}
             role="group"
             aria-label="Navegar pelos destaques"
             tabIndex={-1}
-            className="relative mx-auto flex w-fit items-center rounded-full"
+            className="pointer-events-auto relative mx-auto flex w-fit items-center rounded-full"
           >
             <CarouselButton label="Destaque anterior" onClick={() => move(-1, true)}>
               <ChevronLeft className="size-5" aria-hidden="true" />
