@@ -86,4 +86,10 @@ describe("Disponibilidade nas telas", () => {
       /Criar conta|Entrar/
     );
   });
+
+  it.each([undefined, "GATEKEEPER"])("credita o autor no rodapé (papel: %s)", (role) => {
+    const html = renderToStaticMarkup(createElement(Footer, { role }));
+    expect(html).toContain("Paulo Marioto");
+    expect(html).toContain('href="https://paulomarioto.vercel.app"');
+  });
 });

@@ -12,6 +12,12 @@ export default defineConfig({
   use: {
     ...devices["Desktop Chrome"],
     baseURL,
+    storageState: {
+      cookies: [],
+      origins: [
+        { origin: baseURL, localStorage: [{ name: "portfolio-notice-seen", value: "1" }] },
+      ],
+    },
     actionTimeout: 30_000,
     locale: "pt-BR",
     timezoneId: "America/Sao_Paulo",

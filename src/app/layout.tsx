@@ -4,6 +4,7 @@ import "./globals.css";
 import { ToastProvider } from "@/components/ui/toast";
 import { Navbar } from "@/components/layout/Navbar";
 import { Footer } from "@/components/layout/Footer";
+import { PortfolioNotice } from "@/components/layout/portfolio-notice";
 import { getSession } from "@/lib/auth";
 
 const protestStrike = Protest_Strike({
@@ -56,6 +57,7 @@ export default async function RootLayout({ children }: { children: React.ReactNo
             {children}
           </main>
           <Footer role={session?.role} />
+          <PortfolioNotice />
         </ToastProvider>
       </body>
     </html>

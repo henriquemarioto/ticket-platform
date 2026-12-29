@@ -75,7 +75,8 @@ src/
 │   │   ├── toast.tsx                   # Feedback flutuante unificado (useToast)
 │   ├── layout/                         # Componentes Estruturais
 │   │   ├── Navbar.tsx                  # Barra de navegação editorial com BrandLogo e perfil
-│   │   └── Footer.tsx                  # Rodapé institucional completo
+│   │   ├── Footer.tsx                  # Rodapé institucional completo e assinatura do autor
+│   │   └── portfolio-notice.tsx        # Aviso de portfólio na primeira visita (UC31, RN16)
 │   └── modules/                        # Módulos de Negócio
 │       ├── events/                     # SeatMap, TicketSelector, SectorItem, EventCard, etc.
 │       └── gatekeeper/                 # GatekeeperDashboard, Scanner, ManualInput, Metrics, etc.
